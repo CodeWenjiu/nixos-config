@@ -13,6 +13,8 @@
     ./vedio.nix
     ./obs.nix
     ./niri-zoom.nix
+    ./rigili.nix
+    ./horizon-launcher.nix
   ];
 
   home.packages = with pkgs; [

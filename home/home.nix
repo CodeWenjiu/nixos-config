@@ -22,6 +22,7 @@
 
     ./modules/media/main.nix
     ./modules/develop/main.nix
+    ./modules/game/main.nix
 
     ./desktop/main.nix
 

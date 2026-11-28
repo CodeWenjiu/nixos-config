@@ -91,5 +91,5 @@ let
   };
 in
 {
-  environment.systemPackages = [ launcher ];
+  home.packages = [ launcher ];
 }

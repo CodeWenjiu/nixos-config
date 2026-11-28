@@ -1,6 +1,5 @@
 {
   pkgs,
-  config,
   ...
 }:
 {
@@ -34,51 +33,12 @@
     ];
   };
 
-  # Gaming-related packages
-  environment.systemPackages = with pkgs; [
-    gamescope
-    gamemode
-    steam-run
-    protontricks
-    winetricks
-    lutris
-    mangohud
-    mesa-demos
-    vulkan-tools
-    intel-gpu-tools
-    libva-utils # provides vainfo command for debugging
-    vdpauinfo
-
-    protonplus
-
-    android-tools
-    qtscrcpy
-  ];
-
+  # 游戏 CLI 工具和会话环境变量在 home/modules/game/main.nix。
   boot.kernelModules = [
     "binder_linux"
     "ashmem_linux"
   ];
   virtualisation.docker.enable = true;
-
-  # Environment variables for gaming optimization
-  environment.variables = {
-    # Intel Arc optimizations
-    INTEL_MEDIA_RUNTIME = "ONEVPL";
-    LIBVA_DRIVER_NAME = "iHD";
-    VDPAU_DRIVER = "va_gl";
-
-    # Vulkan optimizations
-    VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/intel_icd.x86_64.json";
-
-    # Steam optimizations
-    STEAM_EXTRA_COMPAT_TOOLS_PATHS = "${config.users.users.wenjiu.home}/.steam/root/compatibilitytools.d";
-
-    # Gaming performance
-    __GL_THREADED_OPTIMIZATIONS = "1";
-    __GL_SHADER_DISK_CACHE = "1";
-    __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
-  };
 
   # Enable GameMode optimization
   programs.gamemode = {
