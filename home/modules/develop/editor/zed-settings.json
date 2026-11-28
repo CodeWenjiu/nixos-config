@@ -120,7 +120,10 @@
     "tab_size": 4,
     "terminal": {
         "font_family": "FreeMono",
-        "copy_on_select": true
+        "copy_on_select": true,
+        "shell": {
+            "program": "nu"
+        }
     },
     "theme": "Noctalia Dark",
     "auto_install_extensions": {
