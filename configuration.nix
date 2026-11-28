@@ -16,6 +16,7 @@
     ./modules/rigili.nix
     ./modules/keyring.nix
     ./modules/tailscale.nix
+    ./modules/lan-scan.nix
   ];
 
   i18n.defaultLocale = "zh_CN.UTF-8";
