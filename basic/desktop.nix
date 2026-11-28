@@ -119,8 +119,9 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    # If you want to use JACK applications, uncomment this
-    jack.enable = true;
+    # JACK 客户端需要时用 `pw-jack <app>`（pkgs.pipewire.jack）包一层，
+    # 不开 services.pipewire.jack.enable：它只是把 libjack 软链进全局 profile，
+    # 靠 LD_LIBRARY_PATH 影响所有进程，已被 nixpkgs 标记为废弃。
   };
 
   # Enable touchpad support (enabled default in most desktopManager).
