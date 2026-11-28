@@ -241,11 +241,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1795391077,
-        "narHash": "sha256-WwqFb8IzUwkFV6agxtfRg2TtXmYjP4F1N7lwfJhKaF4=",
+        "lastModified": 1795486413,
+        "narHash": "sha256-5L9oFDmpwJgAFAomyVWS8zWBkEY+4rV6PYYtnvLe6O0=",
         "owner": "CodeWenjiu",
         "repo": "rigili",
-        "rev": "6343f5280e6c71218e4d5c0e250908e88be6def2",
+        "rev": "a0113eda4beabe94bc2fe564f595d97b47b738e9",
         "type": "github"
       },
       "original": {
