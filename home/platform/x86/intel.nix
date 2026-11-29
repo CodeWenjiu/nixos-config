@@ -4,9 +4,6 @@
 {
   home.packages = [
     pkgs.intel-gpu-tools # intel_gpu_top：按引擎看 Intel GPU
-    # 界面与 `gputop` 别名在 home/modules/develop/cli/tools/fetch.nix；
-    # 这里只选 nvtop 的后端变体，避免把 NVIDIA/AMD 的库拉进闭包。
-    pkgs.nvtopPackages.intel
   ];
 
   home.sessionVariables = {
