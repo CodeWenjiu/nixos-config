@@ -84,92 +84,117 @@
       ...
     }@inputs:
     let
-      system = "x86_64-linux";
-    in
-    {
-      checks.${system}.wenjiu = self.nixosConfigurations.wenjiu.config.system.build.toplevel;
+      lib = nixpkgs.lib;
 
-      nixosConfigurations = {
-        wenjiu = nixpkgs.lib.nixosSystem {
+      # 每台主机的骨架。system 由 host 自己声明，加机器不用改这里。
+      #
+      #   system        目标平台（x86_64-linux / aarch64-linux）
+      #   hostPath      hosts/<name>，里面放 hardware-configuration.nix 和主机差异
+      #   user          桌面栈的 Home Manager 用户
+      #   desktop       是否装桌面栈（niri/noctalia/craftapps/vscode-server/HM）
+      #   extraModules  该主机额外的模块
+      mkHost =
+        {
+          system,
+          hostPath,
+          user ? "wenjiu",
+          desktop ? true,
+          extraModules ? [ ],
+        }:
+        lib.nixosSystem {
           inherit system;
-          specialArgs = {
-            inherit inputs nixpkgs-lazy;
-          };
-          modules = [
-            minegrub-theme.nixosModules.default
+          specialArgs = { inherit inputs nixpkgs-lazy; };
+          modules =
+            [
+              hostPath
 
-            ./hosts/wenjiu_laptop/default.nix
-
-            {
-              nixpkgs.config = {
-                allowUnfree = true;
-              };
-              # Provides pkgs.niri-unstable from the niri flake input.
-              nixpkgs.overlays = [ inputs.niri.overlays.niri ];
-            }
-
-            # nixpkgs and home-manager both define programs.noctalia — keep flake's
-            { disabledModules = [ "programs/wayland/noctalia.nix" ]; }
-
-            inputs.noctalia.nixosModules.default
-
-            # Craft 系列：系统层只负责 /usr/share/fonts 链接；
-            # 具体启用哪些 app 在 Home Manager 的 doc.nix 里选。
-            inputs.nix-craftapps.nixosModules.default
-            {
-              programs.craftapps.enable = true;
-            }
-
-            vscode-server.nixosModules.default
-            (
               {
-                ...
-              }:
-              {
-                services.vscode-server.enable = true;
+                nixpkgs.config.allowUnfree = true;
+                # Provides pkgs.niri-unstable from the niri flake input.
+                nixpkgs.overlays = [ inputs.niri.overlays.niri ];
               }
-            )
 
-            inputs.home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = false;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-              # Apps (zed, etc.) rewrite their HM-managed files in place;
-              # clobber stale .backup files instead of aborting activation.
-              home-manager.overwriteBackup = true;
+              # nixpkgs and home-manager both define programs.noctalia — keep flake's
+              { disabledModules = [ "programs/wayland/noctalia.nix" ]; }
+            ]
+            ++ lib.optionals desktop [
+              minegrub-theme.nixosModules.default
 
-              home-manager.extraSpecialArgs = {
-                inherit inputs;
-              };
+              inputs.noctalia.nixosModules.default
 
-              home-manager.sharedModules = [
-                inputs.nix-craftapps.homeManagerModules.default
-              ];
+              # Craft 系列：系统层只负责 /usr/share/fonts 链接；
+              # 具体启用哪些 app 在 Home Manager 的 doc.nix 里选。
+              inputs.nix-craftapps.nixosModules.default
+              { programs.craftapps.enable = true; }
 
-              home-manager.users.wenjiu =
+              vscode-server.nixosModules.default
+              (
                 { ... }:
                 {
-                  nixpkgs.config.allowUnfree = true;
-                  # home-manager.useGlobalPkgs = false, so the overlay needs to
-                  # be applied to the home-manager pkgs as well.
-                  nixpkgs.overlays = [ inputs.niri.overlays.niri ];
-                  imports = [
-                    (import ./home/home.nix)
-                  ];
-                };
-            }
+                  services.vscode-server.enable = true;
+                }
+              )
 
-            # Ensure home-manager service restarts on rebuild
-            (
-              { config, ... }:
+              inputs.home-manager.nixosModules.home-manager
               {
-                systemd.services.home-manager-wenjiu.restartTriggers = [
-                  config.home-manager.users.wenjiu.home.activationPackage
+                home-manager.useGlobalPkgs = false;
+                home-manager.useUserPackages = true;
+                home-manager.backupFileExtension = "backup";
+                # Apps (zed, etc.) rewrite their HM-managed files in place;
+                # clobber stale .backup files instead of aborting activation.
+                home-manager.overwriteBackup = true;
+
+                home-manager.extraSpecialArgs = {
+                  inherit inputs;
+                };
+
+                home-manager.sharedModules = [
+                  inputs.nix-craftapps.homeManagerModules.default
                 ];
+
+                home-manager.users.${user} =
+                  { ... }:
+                  {
+                    nixpkgs.config.allowUnfree = true;
+                    # home-manager.useGlobalPkgs = false, so the overlay needs to
+                    # be applied to the home-manager pkgs as well.
+                    nixpkgs.overlays = [ inputs.niri.overlays.niri ];
+                    imports = [
+                      (import ./home/home.nix)
+                    ];
+                  };
               }
-            )
-          ];
+
+              # Ensure home-manager service restarts on rebuild
+              (
+                { config, ... }:
+                {
+                  systemd.services."home-manager-${user}".restartTriggers = [
+                    config.home-manager.users.${user}.home.activationPackage
+                  ];
+                }
+              )
+            ]
+            ++ extraModules;
+        };
+    in
+    {
+      # checks 必须按 system 分层，nix flake check 才不会把它当成实例外的输出。
+      checks.x86_64-linux.wenjiu =
+        self.nixosConfigurations.wenjiu.config.system.build.toplevel;
+
+      nixosConfigurations = {
+        wenjiu = mkHost {
+          system = "x86_64-linux";
+          hostPath = ./hosts/wenjiu_laptop;
+        };
+
+        # 树莓派 4：先接进来让 `nix flake check` 验证求值，真正部署要等
+        # aarch64 构建能力（binfmt 或 remote builder）和 hardware config 就绪。
+        rpi4 = mkHost {
+          system = "aarch64-linux";
+          hostPath = ./hosts/rpi4;
+          desktop = false;
         };
       };
     };
