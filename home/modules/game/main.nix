@@ -13,7 +13,6 @@
     mangohud
     mesa-demos
     vulkan-tools
-    intel-gpu-tools
     libva-utils # provides vainfo command for debugging
     vdpauinfo
 
@@ -23,16 +22,8 @@
     qtscrcpy
   ];
 
-  # 这些只影响用户会话里启动的 Steam / 游戏，放系统层是多余的。
+  # Intel 的 LIBVA/Vulkan 变量在 home/platform/intel.nix。
   home.sessionVariables = {
-    # Intel Arc optimizations
-    INTEL_MEDIA_RUNTIME = "ONEVPL";
-    LIBVA_DRIVER_NAME = "iHD";
-    VDPAU_DRIVER = "va_gl";
-
-    # Vulkan optimizations（/run/opengl-driver 由系统图形栈提供）
-    VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/intel_icd.x86_64.json";
-
     # Steam optimizations
     STEAM_EXTRA_COMPAT_TOOLS_PATHS = "${config.home.homeDirectory}/.steam/root/compatibilitytools.d";
 

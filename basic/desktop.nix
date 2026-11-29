@@ -117,7 +117,6 @@
   services.pipewire = {
     enable = true;
     alsa.enable = true;
-    alsa.support32Bit = true;
     pulse.enable = true;
     # JACK 客户端需要时用 `pw-jack <app>`（pkgs.pipewire.jack）包一层，
     # 不开 services.pipewire.jack.enable：它只是把 libjack 软链进全局 profile，

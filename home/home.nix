@@ -24,6 +24,9 @@
     ./modules/develop/main.nix
     ./modules/game/main.nix
 
+    # 平台层：Intel 的会话变量（系统侧在 platform/x86/intel.nix）
+    ./platform/x86/intel.nix
+
     ./desktop/main.nix
 
     ./style/main.nix

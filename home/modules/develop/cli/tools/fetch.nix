@@ -7,12 +7,13 @@
     onefetch
     bottom
     # btop
-    intel-gpu-tools
   ];
 
   programs.nushell.shellAliases = {
     gitfetch = "onefetch";
     systop = "btm";
-    gputop = "intel-gpu-tools";
+    # 命令名跨平台，具体装哪个 nvtop 变体（intel/amd/nvidia/full）由平台层决定，
+    # 见 home/platform/x86/intel.nix。
+    gputop = "nvtop";
   };
 }

@@ -1,14 +1,15 @@
 # Host entry point for wenjiu laptop.
 # Imports hardware config + shared configuration + host-specific modules.
 # Host-specific settings (hostname, users, keyboard, bluetooth, etc.) are declared here.
-{ pkgs, config, lib, modulesPath, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./hardware-configuration.nix
 
     ../../configuration.nix
 
-    ../../platform/intel.nix
+    ../../platform/x86/main.nix
+    ../../platform/x86/intel.nix
     ../../modules/data-mount.nix
   ];
 
