@@ -189,11 +189,11 @@
           hostPath = ./hosts/wenjiu_laptop;
         };
 
-        # 树莓派 4：先接进来让 `nix flake check` 验证求值，真正部署要等
-        # aarch64 构建能力（binfmt 或 remote builder）和 hardware config 就绪。
-        rpi4 = mkHost {
+        # 小米 Redmi Note 11T Pro (xaga / MT6895)：aarch64 主线移植目标。
+        # 只验证求值；真实启动依赖外部 boot.img/LK，见 hosts/xaga/default.nix。
+        xaga = mkHost {
           system = "aarch64-linux";
-          hostPath = ./hosts/rpi4;
+          hostPath = ./hosts/xaga;
           desktop = false;
         };
       };
