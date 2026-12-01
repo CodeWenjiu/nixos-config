@@ -86,14 +86,6 @@
     let
       lib = nixpkgs.lib;
 
-      # Cross-built xaga artifacts for the x86_64 build machine. The xaga NixOS
-      # closure still builds natively for aarch64; these let us iterate on
-      # kernel/initramfs/boot.img without binfmt or a remote builder.
-      pkgsX86 = nixpkgs.legacyPackages.x86_64-linux;
-      pkgsCrossXaga = pkgsX86.pkgsCross.aarch64-multiplatform;
-      xagaKernel = pkgsCrossXaga.callPackage ./platform/aarch64/mediatek/linux-mt6895.nix { };
-      xagaInitramfs = pkgsCrossXaga.callPackage ./platform/aarch64/mediatek/xaga-initramfs.nix { };
-
       # 每台主机的骨架。system 由 host 自己声明，加机器不用改这里。
       #
       #   system        目标平台（x86_64-linux / aarch64-linux）
@@ -187,15 +179,6 @@
         };
     in
     {
-      packages.x86_64-linux = {
-        xaga-kernel = xagaKernel;
-        xaga-initramfs = xagaInitramfs;
-        xaga-bootimg = pkgsX86.callPackage ./platform/aarch64/mediatek/xaga-bootimg.nix {
-          kernel = xagaKernel;
-          initramfs = xagaInitramfs;
-        };
-      };
-
       # checks 必须按 system 分层，nix flake check 才不会把它当成实例外的输出。
       checks.x86_64-linux.wenjiu =
         self.nixosConfigurations.wenjiu.config.system.build.toplevel;
@@ -204,14 +187,6 @@
         wenjiu = mkHost {
           system = "x86_64-linux";
           hostPath = ./hosts/wenjiu_laptop;
-        };
-
-        # 小米 Redmi Note 11T Pro (xaga / MT6895)：aarch64 主线移植目标。
-        # 只验证求值；真实启动依赖外部 boot.img/LK，见 hosts/xaga/default.nix。
-        xaga = mkHost {
-          system = "aarch64-linux";
-          hostPath = ./hosts/xaga;
-          desktop = false;
         };
       };
     };

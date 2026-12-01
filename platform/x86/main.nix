@@ -7,7 +7,7 @@
 #
 #   platform/x86/main.nix    ← 32 位图形栈 / 32 位 ALSA（这里）
 #   platform/x86/intel.nix   ← Intel GPU、bolt
-#   platform/aarch64/...     ← 以后：树莓派/手机这类 arm64 主机
+#   platform/aarch64/...     ← 以后：树莓派这类 arm64 主机
 #
 # 目录名 `x86` 对应 hostPlatform 的 x86_64。如果以后想按
 # pkgs.stdenv.hostPlatform.parsed.cpu.name 自动选目录，需要改回 `x86_64`。
