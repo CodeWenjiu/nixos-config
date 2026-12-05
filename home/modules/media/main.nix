@@ -14,7 +14,7 @@
     ./obs.nix
     ./niri-zoom.nix
     ./rigili.nix
-    ./horizon-launcher.nix
+    ./sunrise-launcher.nix
   ];
 
   home.packages = with pkgs; [
