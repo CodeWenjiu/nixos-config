@@ -63,6 +63,8 @@
       "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
       # niri-unstable 的二进制缓存（epireyn/niri-flake 提供，仅 x86_64-linux）
       "https://niri-epireyn.cachix.org"
+      # Noctalia 的官方二进制缓存（x86_64-linux / aarch64-linux）
+      "https://noctalia.cachix.org"
     ];
 
     # 默认 stalled-download-timeout 是 300 秒、download-attempts 是 5：一条连上了
@@ -75,6 +77,7 @@
     # 与默认值（cache.nixos.org）按列表拼接，不会覆盖默认信任。
     trusted-public-keys = [
       "niri-epireyn.cachix.org-1:tlVyFN7CtsDT+ZcLPS+ekFWeT1X6X4OqvWqbBMyIzFA="
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
     ];
   };
 

@@ -52,7 +52,9 @@
           let cpu_count = (sys cpu | length);
           let is_laptop = ((ls /sys/class/power_supply/ | where name =~ "BAT" | length) > 0);
           let cores = if $is_laptop { ($cpu_count // 2) } else { $cpu_count };
-          sudo nixos-rebuild switch --flake .#($name) --cores $cores --max-jobs 2;
+          # --accept-flake-config: use the caches declared in flake.nix on the
+          # first rebuild, before the new nix.settings lands in /etc/nix/nix.conf.
+          sudo nixos-rebuild switch --flake .#($name) --accept-flake-config --cores $cores --max-jobs 2;
         }
 
         # Two-tier flake update: core inputs first, peripheral inputs separately.
