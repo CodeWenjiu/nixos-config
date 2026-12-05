@@ -122,6 +122,8 @@ binds {
   Mod+A { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
   Mod+W { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
   Mod+Shift+W { spawn "noctalia" "msg" "panel-toggle" "noctalia/mpvpaper:picker"; }
+  // Ctrl+V still pastes the current selection; Mod+V opens the history panel.
+  Mod+V { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
 
   // niri-zoom: zoom with Ctrl+scroll (view follows the cursor), Ctrl+Mod+Z
   // resets and closes. niri treats mouse wheel and touchpad scrolling as

@@ -16,7 +16,6 @@
     mpvpaper
     wf-recorder
     cava
-    cliphist
     wlsunset
 
     bibata-cursors
