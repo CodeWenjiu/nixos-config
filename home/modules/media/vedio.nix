@@ -1,10 +1,5 @@
 { pkgs, ... }:
 {
-  home.packages = with pkgs; [
-    bilibili
-    # mpv is provided by programs.mpv below (mpv-with-scripts)
-  ];
-
   programs.mpv = {
     enable = true;
     # pkgs.mpv is mpv-with-scripts in nixpkgs by default.
