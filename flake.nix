@@ -162,7 +162,10 @@
                     nixpkgs.config.allowUnfree = true;
                     # home-manager.useGlobalPkgs = false, so the overlay needs to
                     # be applied to the home-manager pkgs as well.
-                    nixpkgs.overlays = [ inputs.niri.overlays.niri ];
+                    nixpkgs.overlays = [
+                      inputs.niri.overlays.niri
+                      (final: _: { localApps = import ./pkgs final; })
+                    ];
                     imports = [
                       (import ./home/home.nix)
                     ];
@@ -183,6 +186,11 @@
         };
     in
     {
+      packages.x86_64-linux = import ./pkgs (import nixpkgs {
+        system = "x86_64-linux";
+        config.allowUnfree = true;
+      });
+
       # checks 必须按 system 分层，nix flake check 才不会把它当成实例外的输出。
       checks.x86_64-linux.wenjiu =
         self.nixosConfigurations.wenjiu.config.system.build.toplevel;

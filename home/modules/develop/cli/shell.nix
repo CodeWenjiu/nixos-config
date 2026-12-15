@@ -92,8 +92,19 @@
           }
         }
 
+        def sysup-pkgs [package?: string] {
+          if $package == null {
+            nix run .#update-pkgs
+          } else {
+            nix run .#update-pkgs -- $package
+          }
+          if $env.LAST_EXIT_CODE != 0 { error make {msg: 'sysup-pkgs: update failed'} }
+        }
+
         def --env sysup-all [] {
           nix flake update
+          if $env.LAST_EXIT_CODE != 0 { error make {msg: 'sysup-all: flake update failed'} }
+          sysup-pkgs
         }
 
         pay-respects nushell --alias ...[fuck] | save -f ~/.config/pay-respects.nu

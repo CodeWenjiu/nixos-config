@@ -5,6 +5,7 @@
 {
   home.packages = with pkgs; [
     kicad-small
+    localApps.zener
     surfer
   ];
 

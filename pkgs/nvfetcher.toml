@@ -1,0 +1,32 @@
+[strata]
+src.github = "lgse/strata"
+src.prefix = "v"
+fetch.url = "https://github.com/lgse/strata/releases/download/v$ver/strata-$ver-x86_64-unknown-linux-gnu.tar.gz"
+
+[netodia]
+src.github = "HELPMEEADICE/Netodia"
+src.prefix = "v"
+fetch.url = "https://github.com/HELPMEEADICE/Netodia/releases/download/v$ver/netodia-v$ver-x86_64-linux.tar.gz"
+
+# The same repository also publishes game nightlies and SDKs.
+[horizon-launcher]
+src.github_tag = "horizon-rust/horizon"
+src.include_regex = '^launcher@[0-9]+\.[0-9]+\.[0-9]+$'
+src.prefix = "launcher@"
+fetch.url = "https://github.com/horizon-rust/horizon/releases/download/launcher%40$ver/horizon-launcher-linux-x86_64.AppImage"
+
+[zener]
+src.github = "diodeinc/pcb"
+src.prefix = "v"
+fetch.url = "https://github.com/diodeinc/pcb/releases/download/v$ver/pcbc-x86_64-unknown-linux-musl.zst"
+
+[zener-stdlib]
+src.github = "diodeinc/pcb"
+src.prefix = "v"
+fetch.url = "https://github.com/diodeinc/pcb/releases/download/v$ver/stdlib.tar.zst"
+
+[niri-zoom]
+src.git = "https://github.com/Ahmedhossamdev/niri-zoom.git"
+src.branch = "master"
+fetch.github = "Ahmedhossamdev/niri-zoom"
+cargo_lock = ["Cargo.lock"]
