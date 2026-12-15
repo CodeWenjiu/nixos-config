@@ -4,9 +4,10 @@
   pkgs,
   ...
 }:
-# Stage 2a: clashtui now fronts the system-wide mihomo service defined in
-# modules/mihomo.nix. It still runs on the staging ports and with TUN off, so
-# Clash Verge keeps owning :7897 and the default route until the cutover.
+# clashtui fronts the system-wide mihomo service defined in modules/mihomo.nix.
+# The service runs as the interactive user so clashtui can write the core
+# config without sudo; modules/mihomo.nix keeps /var/lib/mihomo setgid and
+# group-writable so clashtui's startup permission check stays quiet.
 #
 # clashtui rewrites these files at runtime, so they must stay plain files:
 # a home.file symlink would make every save fail with EROFS.
@@ -73,6 +74,13 @@ in
     if [ ! -e ${overrideDir}/core_override_config.yaml ]; then
       run cp ${seedOverride} ${overrideDir}/core_override_config.yaml
       run chmod u+w ${overrideDir}/core_override_config.yaml
+    fi
+    # Only mihomo is installed, so "Switch Core" in the SrvCtl tab can only
+    # break things: it flips clashtui.db to sing-box, after which clashtui
+    # polls the default sing-box controller 127.0.0.1:9090 and every API page
+    # fails with "Connection refused". Pin the core type back on each rebuild.
+    if [ -e ${clashtuiDir}/clashtui.db ]; then
+      run ${pkgs.gnused}/bin/sed -i 's/^core_type: singbox$/core_type: mihomo/' ${clashtuiDir}/clashtui.db
     fi
   '';
 }

@@ -70,6 +70,11 @@ let
       cfg=${configFile}
       [ -f "$cfg" ] || exit 0
 
+      # clashtui rewrites config.yaml with its own umask. Keep it group-writable
+      # so its next startup permission check doesn't ask for sudo.
+      chgrp users "$cfg" 2>/dev/null || true
+      chmod g+w "$cfg" 2>/dev/null || true
+
       missing_rules=$(${yq} '(${rulesLiteral} - (.rules // [])) | length' "$cfg")
       missing_filters=$(${yq} '((${fakeIpLiteral}) - (.dns.fake-ip-filter // [])) | length' "$cfg")
       missing_excludes=$(${yq} '((${routeExcludeLiteral}) - (.tun.route-exclude-address // [])) | length' "$cfg")
@@ -101,7 +106,11 @@ in
       User = user;
       Group = "users";
       StateDirectory = "mihomo";
-      StateDirectoryMode = "0750";
+      # clashtui's startup check expects the core config dir to be setgid and
+      # group-writable, with every file in the same group and group-writable.
+      # Keep the service's umask at 0002 so cache files mihomo creates match.
+      StateDirectoryMode = "2770";
+      UMask = "0002";
       ExecStart = "${pkgs.mihomo}/bin/mihomo -d ${stateDir} -f ${configFile}";
       ExecStartPre = injectRules false;
       Restart = "on-failure";
@@ -142,10 +151,15 @@ in
   };
 
   # clashtui owns config.yaml afterwards; seed it once and leave it alone.
+  # clashtui repairs this on startup with sudo; do the same here without a
+  # password prompt, and keep it repaired after every rebuild.
   system.activationScripts.mihomoSeed = ''
-    install -d -o ${user} -g users -m 0750 ${stateDir}
+    install -d -o ${user} -g users -m 2770 ${stateDir}
+    chgrp -R users ${stateDir}
+    chmod -R g+w ${stateDir}
+    chmod 2770 ${stateDir}
     if [ ! -e ${configFile} ] && [ -e ${stagingConfig} ]; then
-      install -o ${user} -g users -m 0600 ${stagingConfig} ${configFile}
+      install -o ${user} -g users -m 0660 ${stagingConfig} ${configFile}
     fi
   '';
 
@@ -155,6 +169,13 @@ in
     {
       users = [ user ];
       commands = [
+        # clashtui probes passwordless sudo with `sudo -n true`. Whitelist the
+        # no-op so it skips its password prompt; the systemctl commands below
+        # are the only privileged operations it then runs.
+        {
+          command = "/run/current-system/sw/bin/true";
+          options = [ "NOPASSWD" ];
+        }
         {
           command = "/run/current-system/sw/bin/systemctl start mihomo";
           options = [ "NOPASSWD" ];
