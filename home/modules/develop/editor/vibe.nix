@@ -13,12 +13,12 @@ let
 in
 {
   home.packages = with pkgs; [
-    # gemini-cli
     # cursor-cli
     # codex
     # claude-code
     opencode
     deepseek-harness
+    antigravity-cli
   ];
 
   # Long-running Web UI with the tailnet flags baked in. The launch URL carries
