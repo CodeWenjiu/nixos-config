@@ -322,6 +322,10 @@ wallpaper_scheme = "soft"
         "yazi"
     ]
 
+    [theme.templates.user.strata]
+    input_path = "$XDG_CONFIG_HOME/noctalia/templates/strata.toml"
+    output_path = "$XDG_CONFIG_HOME/strata/themes/noctalia.toml"
+
 [wallpaper]
 directory = "/mnt/data/wallpapers/static"
 enabled = true

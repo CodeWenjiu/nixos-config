@@ -117,7 +117,7 @@ binds {
   Mod+T { spawn "ghostty"; }
   Mod+E { spawn "zeditor"; }
   Mod+B { spawn "firefox"; }
-  Mod+F { spawn "nautilus"; }
+  Mod+F { spawn "strata"; }
   Mod+N { spawn "obsidian"; }
   Mod+A { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
   Mod+W { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }

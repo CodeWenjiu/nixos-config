@@ -34,7 +34,7 @@ let
         is_user: false
     extra:
       edit_cmd: ""
-      open_dir_cmd: ""
+      open_dir_cmd: xdg-open "%s"
   '';
 
   # Top-level keys clashtui merges into every generated profile. The gvisor
@@ -70,6 +70,8 @@ in
     if [ ! -e ${clashtuiDir}/config.yaml ]; then
       run cp ${seedClashtui} ${clashtuiDir}/config.yaml
       run chmod u+w ${clashtuiDir}/config.yaml
+    elif grep -qx '  open_dir_cmd: nautilus %s' ${clashtuiDir}/config.yaml; then
+      run ${pkgs.gnused}/bin/sed -i 's/^  open_dir_cmd: nautilus %s$/  open_dir_cmd: xdg-open "%s"/' ${clashtuiDir}/config.yaml
     fi
     if [ ! -e ${overrideDir}/core_override_config.yaml ]; then
       run cp ${seedOverride} ${overrideDir}/core_override_config.yaml

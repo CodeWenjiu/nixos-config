@@ -51,6 +51,8 @@
     where-is-my-sddm-theme
 
     acpi
+    # Strata's prebuilt preview helpers look for bwrap in the system profile, not PATH.
+    bubblewrap
     xdg-desktop-portal-gtk
   ];
 
