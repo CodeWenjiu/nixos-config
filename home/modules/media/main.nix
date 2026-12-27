@@ -6,6 +6,7 @@
   imports = [
     ./browser.nix
     ./chat.nix
+    ./wechat-clipboard.nix
     ./music.nix
     ./doc.nix
     ./mime.nix
