@@ -33,7 +33,7 @@ systemctl --user start auto-fix-vscode-server.service
 在仓库根目录运行：
 
 ```nushell
-sysup-pkgs strata  # 单独更新；也支持 cloudy、horizon-launcher、zener、niri-zoom
+sysup-pkgs strata  # 单独更新；也支持 cloudy、winc、horizon-launcher、zener、niri-zoom
 sysup-pkgs         # 只更新 pkgs/ 下的本地软件包
 sysup-all          # 先 nix flake update，再 sysup-pkgs
 ```
@@ -43,6 +43,21 @@ sysup-all          # 先 nix flake update，再 sysup-pkgs
 - `pkgs/nvfetcher.toml` 定义上游和下载规则，`pkgs/*.nix` 负责打包。新增软件时也要在 `pkgs/default.nix` 注册。Home Manager 通过 `pkgs.localApps` 使用这些包。
 - `pkgs/_sources/` 只存放 nvfetcher 生成的文件，和 `flake.lock` 一样纳入版本控制，不要手改。Zener 编译器和标准库一起更新；`niri-zoom` 使用上游的 `Cargo.lock`，新路径会自动标记 `git add -N`，提交时记得包含旧路径的删除。
 - 单包验证示例：`nix build --no-link .#zener`。在 `sysup-all` 第二步失败时，`flake.lock` 可能已更新；检查差异后可单独重试 `sysup-pkgs`。
+
+## Winc 与 Agent
+
+Winc 和 Zed 并存，不改变默认编辑器。用 `winc .` 打开项目，在「设置 → 插件」中启用「智能体」并按需授权。Home Manager 不预选智能体、模型或角色，不写入会话状态。已有对话切换智能体会打开新标签，不会自动转移上下文。
+
+- Codex：在智能体列表选择「自定义…」，命令填 `codex-acp`，参数留空，点击「保存并连接」。Nix 提供的适配器复用本机的 `codex`。内置 Codex 条目只检查 Winc 的 npm 缓存，即使已通过 Nix 安装也可能显示「未安装」，无需点击安装。
+- Google Antigravity 和 OpenCode：可在智能体列表中选择，或用「自定义」运行本机的 `agy acp` 或 `opencode acp`（命令与参数分开填）。
+
+`sysup-pkgs winc` 一起更新编辑器、官方 Agent 插件及其 Linux 二进制。Winc 不扫描软链接插件，Home Manager 激活时会同步 `~/.config/winc/plugins/winc.agent/` 中带 `.nix-managed` 标记的安装；不会接管手动安装的同名目录。请用上述命令更新受管插件，而不是在编辑器中重装。
+
+`home/modules/develop/editor/winc-settings.nix` 在 Winc 的 VS Code 键位方案上适配 Zed。激活时合并到可写的 `~/.config/winc/config.json`，声明的键优先，其他设置保留。首次改写已有配置前备份为 `config.json.before-nix`。`winc-theme.path` 监听 Noctalia 生成的 Zed 主题，转换为 Winc 的 `noctalia-dark.json`。
+
+- `Alt+方向键` 或 `Alt+Shift+H/J/K/L`：Winc 0.4 只支持循环切换分屏，左/上为上一屏，右/下为下一屏。编辑区与终端各自循环。`Ctrl+K` 后按 `→` 或 `↓` 创建分屏，改按 `Alt+↑/↓` 移动代码行。
+- `Ctrl+V`：在终端粘贴。`Ctrl+Shift+L`：清空终端。
+- `Ctrl+?` 或 `Ctrl+Alt+B`：打开 Agent；`Ctrl+>` 或 `Ctrl+Alt+I`：添加选区。须先在插件设置中启用并授权 Agent。
 
 ## FlatPak List
 - flathub cn.lceda.LCEDAPro

@@ -70,6 +70,51 @@
         },
         "version": "1.4.0"
     },
+    "winc": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "winc",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-tB8vnRW3zwkChfindV8O4wkXcW4KDrfNOKapNwaKSDQ=",
+            "type": "url",
+            "url": "https://github.com/DEEIX-AI/Winc/releases/download/v0.4.0/Winc-0.4.0-linux-x64.deb"
+        },
+        "version": "0.4.0"
+    },
+    "winc-agent": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "winc-agent",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-j6iMS6UkCy2yumZSuzyPnmFVhxlztMJspzQGVAxDBCU=",
+            "type": "url",
+            "url": "https://github.com/DEEIX-AI/winc-plugins/releases/download/native-v1.1.1/agent-linux-x64.zip"
+        },
+        "version": "1.1.1"
+    },
+    "winc-plugins": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "winc-plugins",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-Aj+XUX+xROOIeIzrrwTPmBZ3nUinwFoYMhcxEhn/DnE=",
+            "type": "url",
+            "url": "https://github.com/DEEIX-AI/winc-plugins/archive/refs/tags/native-v1.1.1.tar.gz"
+        },
+        "version": "1.1.1"
+    },
     "zener": {
         "cargoLock": null,
         "date": null,

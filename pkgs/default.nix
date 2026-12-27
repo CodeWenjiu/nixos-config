@@ -6,6 +6,11 @@ in
 {
   strata = package "strata";
   cloudy = package "cloudy";
+  winc = package "winc";
+  winc-agent = pkgs.callPackage ./winc-agent.nix {
+    source = sources.winc-agent;
+    pluginsSource = sources.winc-plugins;
+  };
   horizon-launcher = package "horizon-launcher";
   niri-zoom = package "niri-zoom";
   zener = pkgs.callPackage ./zener.nix {

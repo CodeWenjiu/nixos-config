@@ -48,6 +48,30 @@
       sha256 = "sha256-OQrKYsm3iwLgoATaQUMVTIAvfAYipHeQBMYP2WnNLqI=";
     };
   };
+  winc = {
+    pname = "winc";
+    version = "0.4.0";
+    src = fetchurl {
+      url = "https://github.com/DEEIX-AI/Winc/releases/download/v0.4.0/Winc-0.4.0-linux-x64.deb";
+      sha256 = "sha256-tB8vnRW3zwkChfindV8O4wkXcW4KDrfNOKapNwaKSDQ=";
+    };
+  };
+  winc-agent = {
+    pname = "winc-agent";
+    version = "1.1.1";
+    src = fetchurl {
+      url = "https://github.com/DEEIX-AI/winc-plugins/releases/download/native-v1.1.1/agent-linux-x64.zip";
+      sha256 = "sha256-j6iMS6UkCy2yumZSuzyPnmFVhxlztMJspzQGVAxDBCU=";
+    };
+  };
+  winc-plugins = {
+    pname = "winc-plugins";
+    version = "1.1.1";
+    src = fetchurl {
+      url = "https://github.com/DEEIX-AI/winc-plugins/archive/refs/tags/native-v1.1.1.tar.gz";
+      sha256 = "sha256-Aj+XUX+xROOIeIzrrwTPmBZ3nUinwFoYMhcxEhn/DnE=";
+    };
+  };
   zener = {
     pname = "zener";
     version = "0.4.114";

@@ -1,0 +1,61 @@
+{ config, lib, pkgs, ... }:
+let
+  settings = pkgs.writeText "winc-settings.json" (builtins.toJSON (import ./winc-settings.nix));
+  # Like Zed, Winc rewrites its settings. Merge only managed keys, leaving
+  # plugin preferences, credentials and other local settings out of the store.
+  mergeSettings = pkgs.writeShellApplication {
+    name = "winc-merge-settings";
+    runtimeInputs = [ pkgs.coreutils pkgs.jq ];
+    text = ''
+      file="$1/config.json"
+      if [[ -L "$file" || ( -e "$file" && ! -f "$file" ) ]]; then
+        echo "Skipping non-regular Winc config: $file" >&2
+        exit 0
+      fi
+      if [[ ! -e "$file" ]]; then
+        install -Dm600 ${settings} "$file"
+        exit 0
+      fi
+      tmp=$(mktemp "$file.XXXXXX")
+      trap 'rm -f "$tmp"' EXIT
+      jq -es --slurpfile managed ${settings} '
+        if length == 1 and (.[0] | type) == "object" then .[0] * $managed[0]
+        else error("Expected a single Winc configuration object") end
+      ' "$file" > "$tmp"
+      if ! jq -e --slurpfile merged "$tmp" '. == $merged[0]' "$file" >/dev/null; then
+        if [[ ! -e "$file.before-nix" && ! -L "$file.before-nix" ]]; then
+          install -m600 "$file" "$file.before-nix"
+        fi
+        mv -f "$tmp" "$file"
+      fi
+    '';
+  };
+  plugin = "${pkgs.localApps.winc-agent}/share/winc/plugins/winc.agent";
+  pluginDir = "${config.xdg.configHome}/winc/plugins/winc.agent";
+in
+{
+  imports = [ ./winc-theme.nix ];
+
+  home.packages = with pkgs; [
+    localApps.winc
+    lilex
+    ibm-plex
+  ];
+
+  home.activation.wincSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run ${lib.getExe mergeSettings} "${config.xdg.configHome}/winc"
+  '';
+
+  # Winc skips symlinked plugin directories and manifests. Keep the directory
+  # writable for icons, and leave manually installed copies alone.
+  home.activation.wincAgent = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -L "${pluginDir}" ] && { [ ! -e "${pluginDir}" ] || [ -f "${pluginDir}/.nix-managed" ]; }; then
+      # Mark a new install before copying so interrupted syncs can be retried.
+      if [ ! -e "${pluginDir}" ]; then
+        run mkdir -p "${pluginDir}"
+        run touch "${pluginDir}/.nix-managed"
+      fi
+      run ${pkgs.rsync}/bin/rsync -rcp --chmod=u+w ${plugin}/ "${pluginDir}/"
+    fi
+  '';
+}

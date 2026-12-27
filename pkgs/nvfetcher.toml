@@ -8,6 +8,21 @@ src.github = "nya-owo/cloudy"
 src.prefix = "v"
 fetch.url = "https://github.com/nya-owo/cloudy/releases/download/v$ver/Cloudy-$ver-amd64-linux.deb"
 
+[winc]
+src.github = "DEEIX-AI/Winc"
+src.prefix = "v"
+fetch.url = "https://github.com/DEEIX-AI/Winc/releases/download/v$ver/Winc-$ver-linux-x64.deb"
+
+[winc-agent]
+src.github = "DEEIX-AI/winc-plugins"
+src.prefix = "native-v"
+fetch.url = "https://github.com/DEEIX-AI/winc-plugins/releases/download/native-v$ver/agent-linux-x64.zip"
+
+[winc-plugins]
+src.github = "DEEIX-AI/winc-plugins"
+src.prefix = "native-v"
+fetch.url = "https://github.com/DEEIX-AI/winc-plugins/archive/refs/tags/native-v$ver.tar.gz"
+
 # The same repository also publishes game nightlies and SDKs.
 [horizon-launcher]
 src.github_tag = "horizon-rust/horizon"
