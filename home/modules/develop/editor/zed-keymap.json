@@ -1,22 +1,10 @@
 [
   {
     "bindings": {
-      "alt-down": [
-        "workspace::ActivatePaneInDirection",
-        "Down"
-      ],
-      "alt-left": [
-        "workspace::ActivatePaneInDirection",
-        "Left"
-      ],
-      "alt-right": [
-        "workspace::ActivatePaneInDirection",
-        "Right"
-      ],
-      "alt-up": [
-        "workspace::ActivatePaneInDirection",
-        "Up"
-      ]
+      "alt-down": "workspace::ActivatePaneDown",
+      "alt-left": "workspace::ActivatePaneLeft",
+      "alt-right": "workspace::ActivatePaneRight",
+      "alt-up": "workspace::ActivatePaneUp"
     }
   },
   {
@@ -49,6 +37,12 @@
     "context": "Terminal"
   },
   {
+    "bindings": {
+      "alt-shift-h": "workspace::ActivatePaneLeft",
+      "alt-shift-j": "workspace::ActivatePaneDown",
+      "alt-shift-k": "workspace::ActivatePaneUp",
+      "alt-shift-l": "workspace::ActivatePaneRight"
+    },
     "context": "Workspace",
     "unbind": {
       "ctrl-k ctrl-down": "workspace::ActivatePaneDown",
@@ -56,12 +50,6 @@
       "ctrl-k ctrl-right": "workspace::ActivatePaneRight",
       "ctrl-k ctrl-up": "workspace::ActivatePaneUp",
       "ctrl-t": "project_symbols::Toggle"
-    },
-    "bindings": {
-      "alt-shift-h": "workspace::ActivatePaneLeft",
-      "alt-shift-j": "workspace::ActivatePaneDown",
-      "alt-shift-k": "workspace::ActivatePaneUp",
-      "alt-shift-l": "workspace::ActivatePaneRight"
     }
   }
 ]
