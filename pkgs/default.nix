@@ -5,7 +5,7 @@ let
 in
 {
   strata = package "strata";
-  netodia = package "netodia";
+  cloudy = package "cloudy";
   horizon-launcher = package "horizon-launcher";
   niri-zoom = package "niri-zoom";
   zener = pkgs.callPackage ./zener.nix {

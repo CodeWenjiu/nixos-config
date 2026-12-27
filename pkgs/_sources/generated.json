@@ -1,4 +1,19 @@
 {
+    "cloudy": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "cloudy",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-74XPIu+0DV7uB5vaW8HKeSk1wta3fQcSlCixIRBmq+s=",
+            "type": "url",
+            "url": "https://github.com/nya-owo/cloudy/releases/download/v1.5.5/Cloudy-1.5.5-amd64-linux.deb"
+        },
+        "version": "1.5.5"
+    },
     "horizon-launcher": {
         "cargoLock": null,
         "date": null,
@@ -13,21 +28,6 @@
             "url": "https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.109/horizon-launcher-linux-x86_64.AppImage"
         },
         "version": "0.2.109"
-    },
-    "netodia": {
-        "cargoLock": null,
-        "date": null,
-        "extract": null,
-        "name": "netodia",
-        "passthru": null,
-        "pinned": false,
-        "src": {
-            "name": null,
-            "sha256": "sha256-danwGv3OlavzVjq6p2/DLeUzv6D4FU0XeE+tIxqD6/k=",
-            "type": "url",
-            "url": "https://github.com/HELPMEEADICE/Netodia/releases/download/v0.1.8/netodia-v0.1.8-x86_64-linux.tar.gz"
-        },
-        "version": "0.1.8"
     },
     "niri-zoom": {
         "cargoLock": {

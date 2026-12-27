@@ -6,20 +6,20 @@
   dockerTools,
 }:
 {
+  cloudy = {
+    pname = "cloudy";
+    version = "1.5.5";
+    src = fetchurl {
+      url = "https://github.com/nya-owo/cloudy/releases/download/v1.5.5/Cloudy-1.5.5-amd64-linux.deb";
+      sha256 = "sha256-74XPIu+0DV7uB5vaW8HKeSk1wta3fQcSlCixIRBmq+s=";
+    };
+  };
   horizon-launcher = {
     pname = "horizon-launcher";
     version = "0.2.109";
     src = fetchurl {
       url = "https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.109/horizon-launcher-linux-x86_64.AppImage";
       sha256 = "sha256-tDVyl/C3IZK5pS+VvYPFgPShxr8adqRSIPEccx84JWU=";
-    };
-  };
-  netodia = {
-    pname = "netodia";
-    version = "0.1.8";
-    src = fetchurl {
-      url = "https://github.com/HELPMEEADICE/Netodia/releases/download/v0.1.8/netodia-v0.1.8-x86_64-linux.tar.gz";
-      sha256 = "sha256-danwGv3OlavzVjq6p2/DLeUzv6D4FU0XeE+tIxqD6/k=";
     };
   };
   niri-zoom = {

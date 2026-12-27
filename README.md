@@ -33,7 +33,7 @@ systemctl --user start auto-fix-vscode-server.service
 在仓库根目录运行：
 
 ```nushell
-sysup-pkgs strata  # 单独更新；也支持 netodia、horizon-launcher、zener、niri-zoom
+sysup-pkgs strata  # 单独更新；也支持 cloudy、horizon-launcher、zener、niri-zoom
 sysup-pkgs         # 只更新 pkgs/ 下的本地软件包
 sysup-all          # 先 nix flake update，再 sysup-pkgs
 ```
