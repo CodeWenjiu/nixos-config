@@ -18,7 +18,7 @@ position = "left"
 radius = 14
 reserve_space = true
 shadow = true
-start = [ "date", "clock", "weather", "recorder", "notifications", "cat", "wallhaven" ]
+start = [ "date", "clock", "timer", "weather", "recorder", "notifications", "cat", "wallhaven" ]
 thickness = 36
 widget_spacing = 5
 
@@ -224,11 +224,15 @@ position = "top_right"
 auto_pause = "off"
 video_directory = "/mnt/data/wallpapers/dynamic"
 
+[plugin_settings."noctalia/timer"]
+alert_mode = "both"
+default_tab = "alarms"
+
 [plugin_settings."noctalia/translator"]
 target_lang = "zh"
 
 [plugins]
-enabled = [ "noctalia/screen_recorder", "noctalia/kaomoji", "noctalia/translator", "noctalia/mpvpaper", "wenjiu/mihomo-status" ]
+enabled = [ "noctalia/screen_recorder", "noctalia/kaomoji", "noctalia/translator", "noctalia/mpvpaper", "noctalia/timer", "wenjiu/mihomo-status" ]
 
     [[plugins.source]]
     enabled = true
@@ -363,6 +367,9 @@ type = "noctalia/mpvpaper:mpvpaper"
 
 [widget.recorder]
 type = "noctalia/screen_recorder:recorder"
+
+[widget.timer]
+type = "noctalia/timer:bar"
 
 [widget.wallhaven]
 type = "noctalia/wallhaven:wallhaven"
