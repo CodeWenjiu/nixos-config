@@ -5,6 +5,7 @@ in
 {
   imports = [
     ./terminals/${terminals}/main.nix
+    ./deepseek-go.nix
     ./winc.nix
     ./zeditor.nix
     ./zed-thread-prune.nix

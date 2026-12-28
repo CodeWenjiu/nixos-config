@@ -61,5 +61,13 @@ Winc 和 Zed 并存，不改变默认编辑器。用 `winc .` 打开项目，在
 - `Ctrl+V`：在终端粘贴。`Ctrl+Shift+L`：清空终端。
 - `Ctrl+?` 或 `Ctrl+Alt+B`：打开 Agent；`Ctrl+>` 或 `Ctrl+Alt+I`：添加选区。须先在插件设置中启用并授权 Agent。
 
+### Codex 委派给 DeepSeek
+
+Home Manager 将 `deepseek-go` 安装到 `~/.codex/skills/`。Winc 继续使用 `codex-acp`。新会话可自动选用，也可输入「$deepseek-go 请并行检查这次改动的正确性和文档一致性」。主会话负责筛选文件、核对结果、应用补丁和测试。
+
+子任务通过本机 `opencode run` 使用已登录的 OpenCode Go。探索用 V4.1 Flash，文档提取用 Flash Fast，审查和补丁草拟用 V4 Pro。每个任务只复制指定文件到临时目录，禁用 Shell 和编辑工具。任务内容及读取的文件会发给外部模型，OpenCode 会在本机保留归档会话。
+
+首次使用前在 Go 工作区关闭 **Use balance**，避免超额自动扣余额。脚本限定 Go 渠道，无法控制服务端扣费设置。可用 `opencode auth list` 和 `opencode models` 确认登录状态和可见模型。
+
 ## FlatPak List
 - flathub cn.lceda.LCEDAPro
