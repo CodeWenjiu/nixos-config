@@ -1,3 +1,4 @@
+{ desktopFont }:
 let
   zed = builtins.fromJSON (builtins.readFile ./zed-settings.json);
   # Winc cycles panes instead of addressing a spatial neighbour.
@@ -8,11 +9,11 @@ in
   theme = "dark";
   darkTheme = "noctalia-dark";
   ui = {
-    font = "IBM Plex Sans";
+    font = desktopFont;
     size = 16;
   };
   editor = {
-    font = "Lilex";
+    font = desktopFont;
     size = 15;
     lineHeight = 1.618;
     tabWidth = zed.tab_size;
@@ -64,7 +65,7 @@ in
     enabled = true;
     position = "bottom";
     shell = zed.terminal.shell.program;
-    font = zed.terminal.font_family;
+    font = desktopFont;
     size = 15;
     lineHeight = 1.3;
     copyOnSelect = zed.terminal.copy_on_select;

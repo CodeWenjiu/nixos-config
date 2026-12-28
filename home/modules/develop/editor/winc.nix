@@ -1,6 +1,8 @@
-{ config, lib, pkgs, ... }:
+{ config, desktopFont, lib, pkgs, ... }:
 let
-  settings = pkgs.writeText "winc-settings.json" (builtins.toJSON (import ./winc-settings.nix));
+  settings = pkgs.writeText "winc-settings.json" (
+    builtins.toJSON (import ./winc-settings.nix { inherit desktopFont; })
+  );
   # Like Zed, Winc rewrites its settings. Merge only managed keys, leaving
   # plugin preferences, credentials and other local settings out of the store.
   mergeSettings = pkgs.writeShellApplication {
@@ -30,10 +32,17 @@ let
       fi
     '';
   };
-  sounds = "${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo";
+  # Boost only the quiet end-of-turn chime at build time. Keep pw-play at unity.
+  sounds = pkgs.runCommandLocal "winc-notification-sounds" { } ''
+    theme=${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo
+    mkdir -p "$out"
+    ln -s "$theme/message.oga" "$out/message.oga"
+    ${pkgs.ffmpeg-headless}/bin/ffmpeg -nostdin -loglevel error \
+      -i "$theme/message-new-instant.oga" -af volume=4dB -c:a pcm_s24le "$out/end-turn.wav"
+  '';
   acpNotify = pkgs.writeShellScriptBin "acp-notify" ''
-    exec ${pkgs.python3}/bin/python3 -I ${./winc-acp.py} \
-      ${pkgs.pipewire}/bin/pw-play ${sounds} "$@"
+    exec ${pkgs.nushell}/bin/nu --no-config-file ${./winc-acp.nu} \
+      ${pkgs.coreutils}/bin/timeout ${pkgs.pipewire}/bin/pw-play ${sounds} "$@"
   '';
   codexAcp = pkgs.writeShellScriptBin "codex-acp" ''
     exec ${acpNotify}/bin/acp-notify ${pkgs.codex-acp}/bin/codex-acp "$@"
@@ -52,11 +61,7 @@ in
 {
   imports = [ ./winc-theme.nix ];
 
-  home.packages = with pkgs; [
-    localApps.winc
-    lilex
-    ibm-plex
-  ];
+  home.packages = [ pkgs.localApps.winc ];
 
   home.activation.wincSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run ${lib.getExe mergeSettings} "${config.xdg.configHome}/winc"

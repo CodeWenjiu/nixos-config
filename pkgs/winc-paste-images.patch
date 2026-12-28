@@ -1,0 +1,216 @@
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1291,4 +1291,6 @@
+  "png",
+  "tiff",
++ "zune-core",
++ "zune-jpeg",
+ ]
+
+@@ -3328,4 +3330,5 @@
+  "ed25519-dalek",
+  "encoding_rs",
++ "image",
+  "libc",
+  "notify 8.2.2",
+--- a/crates/winc-app/Cargo.toml
++++ b/crates/winc-app/Cargo.toml
+@@ -32,4 +32,5 @@
+ ropey.workspace = true
+ arboard.workspace = true
++image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+ unicode-segmentation.workspace = true
+ roxmltree.workspace = true
+--- a/crates/winc-app/src/app/plugins/page_input/images.rs
++++ b/crates/winc-app/src/app/plugins/page_input/images.rs
+@@ -1,8 +1,12 @@
+ //! 页面输入框和容器接收的图片与文件：粘贴的图片、放到页面上的文件。
+
+ use crate::field::{DeferredEdit, FieldValue};
+-use std::io::Read;
++use image::{
++    DynamicImage, ImageBuffer, ImageDecoder, ImageReader, Rgba, codecs::jpeg::JpegEncoder,
++};
++use std::io::{Cursor, Read};
+ use std::path::{Path, PathBuf};
++use winc_preview::image::{PAGE_PIXELS, Pixels, resize};
+
+ use super::super::code::user_files::{self, MAX_PASTED};
+ use super::super::pages::MAX_IMAGE;
+@@ -12,10 +16,15 @@
+ /// 限制位图编码时的像素缓冲区大小。
+ const MAX_PASTED_PIXELS: usize = 8_000_000;
+
++// 仅在智能体输入框中转换大图。限制读取和解码的开销，发给插件的大小仍受 MAX_IMAGE 限制。
++const MAX_SOURCE_BYTES: usize = 32 << 20;
++const MAX_SOURCE_PIXELS: u64 = 40_000_000;
++type Attachment = (&'static str, Vec<u8>);
++
+ /// 在后台处理的同一次粘贴。没有可用图片时才使用操作发生时的文字和选区。
+ #[derive(Default)]
+ pub(in crate::app::plugins) struct Paste {
+-    images: Vec<(&'static str, Vec<u8>)>,
++    images: Vec<Attachment>,
+     large: bool,
+ }
+
+@@ -128,30 +137,123 @@
+     }
+ }
+
++/// 截图先试原尺寸 PNG。仅不透明图片可回退到 JPEG，仍超限时从原图等比缩小。
++fn fit_pixels(src: Pixels, mut jpeg: bool) -> Option<Attachment> {
++    let area = u64::from(src.width) * u64::from(src.height);
++    if area == 0 || area > MAX_SOURCE_PIXELS || src.rgba.len() != area as usize * 4 {
++        return None;
++    }
++    let mut scale = (PAGE_PIXELS as f64 / area as f64)
++        .sqrt()
++        .min(f64::from(u16::MAX) / f64::from(src.width.max(src.height)))
++        .min(1.0);
++    for _ in 0..6 {
++        let scaled;
++        let px = if scale < 1.0 {
++            let side = |n| ((f64::from(n) * scale) as u32).max(1);
++            scaled = resize(&src, side(src.width), side(src.height));
++            &scaled
++        } else {
++            &src
++        };
++        let (w, h) = (px.width, px.height);
++        let mut data = Vec::new();
++        if !jpeg {
++            data = winc_editor::paste::encode_png(w as usize, h as usize, &px.rgba)?;
++            if data.len() <= MAX_IMAGE {
++                return Some(("image/png", data));
++            }
++            jpeg = src.rgba.chunks_exact(4).all(|p| p[3] == 255);
++        }
++        if jpeg {
++            let rgba = ImageBuffer::<Rgba<u8>, _>::from_raw(w, h, px.rgba.as_slice())?;
++            data.clear();
++            JpegEncoder::new_with_quality(&mut data, 90)
++                .encode_image(&rgba)
++                .ok()?;
++            if data.len() <= MAX_IMAGE {
++                return Some(("image/jpeg", data));
++            }
++        }
++        scale *= ((MAX_IMAGE as f64 / data.len() as f64).sqrt() * 0.95).min(0.9);
++    }
++    None
++}
++
++fn encoded_image(mime: &'static str, bytes: Vec<u8>, agent: bool) -> Option<Attachment> {
++    if !agent {
++        return (bytes.len() <= MAX_IMAGE).then_some((mime, bytes));
++    }
++    if bytes.len() > MAX_SOURCE_BYTES {
++        return None;
++    }
++    let mut decoder = ImageReader::new(Cursor::new(&bytes))
++        .with_guessed_format()
++        .ok()?
++        .into_decoder()
++        .ok()?;
++    let (w, h) = decoder.dimensions();
++    let area = u64::from(w) * u64::from(h);
++    if area <= PAGE_PIXELS && bytes.len() <= MAX_IMAGE {
++        drop(decoder);
++        return Some((mime, bytes));
++    }
++    if area > MAX_SOURCE_PIXELS {
++        return None;
++    }
++    let orientation = decoder.orientation().ok()?;
++    let mut image = DynamicImage::from_decoder(decoder).ok()?;
++    image.apply_orientation(orientation);
++    let rgba = image.into_rgba8();
++    fit_pixels(
++        Pixels {
++            width: rgba.width(),
++            height: rgba.height(),
++            rgba: rgba.into_raw(),
++        },
++        mime == "image/jpeg",
++    )
++}
++
++fn agent_image(image: ClipImage) -> Option<Attachment> {
++    match image {
++        ClipImage::Png(data) => encoded_image("image/png", data, true),
++        ClipImage::Rgba {
++            width,
++            height,
++            bytes,
++        } => fit_pixels(
++            Pixels {
++                width: width.try_into().ok()?,
++                height: height.try_into().ok()?,
++                rgba: bytes,
++            },
++            false,
++        ),
++    }
++}
++
+ /// 读取图片文件 `path`，不是 PNG 或 JPEG 时为 `None`，超过上限时为 `Err`。
+-fn read_image(path: &Path) -> Option<Result<(&'static str, Vec<u8>), ()>> {
++fn read_image(path: &Path, agent: bool) -> Option<Result<Attachment, ()>> {
+     let mut file = winc_backend::fs::open(path, 8).ok()?;
+     let mime = sniff(&file.head)?;
+-    if file.metadata.len > MAX_IMAGE as u64 {
++    let limit = if agent { MAX_SOURCE_BYTES } else { MAX_IMAGE };
++    if file.metadata.len > limit as u64 {
+         return Some(Err(()));
+     }
+     let mut bytes = Vec::with_capacity(file.metadata.len as usize + 1);
+     file.reader()
+         .ok()?
+-        .take(MAX_IMAGE as u64 + 1)
++        .take(limit as u64 + 1)
+         .read_to_end(&mut bytes)
+         .ok()?;
+-    Some(if bytes.len() > MAX_IMAGE {
+-        Err(())
+-    } else {
+-        Ok((mime, bytes))
+-    })
++    Some(encoded_image(mime, bytes, agent).ok_or(()))
+ }
+
+ impl Paste {
+-    fn collect(&mut self, files: &[PathBuf], image: Option<ClipImage>) {
++    fn collect(&mut self, files: &[PathBuf], image: Option<ClipImage>, agent: bool) {
+         for path in user_files::usable(files) {
+-            match read_image(&path) {
++            match read_image(&path, agent) {
+                 Some(Ok(image)) => self.images.push(image),
+                 Some(Err(())) => self.large = true,
+                 None => continue,
+@@ -164,7 +266,12 @@
+             return;
+         }
+         let Some(image) = image else { return };
+-        if let ClipImage::Rgba { width, height, .. } = &image
++        if agent {
++            match agent_image(image) {
++                Some(image) => self.images.push(image),
++                None => self.large = true,
++            }
++        } else if let ClipImage::Rgba { width, height, .. } = &image
+             && width.saturating_mul(*height) > MAX_PASTED_PIXELS
+         {
+             self.large = true;
+@@ -222,9 +329,10 @@
+         } else {
+             self.clipboard_text()
+         };
++        let agent = plugin == "winc.agent";
+         self.prepare_page_files(plugin, doc, id, true, fallback.as_deref(), move || {
+             let mut paste = Paste::default();
+-            paste.collect(&files, image);
++            paste.collect(&files, image, agent);
+             Content::Paste(paste)
+         });
+         true

@@ -29,6 +29,21 @@
         },
         "version": "0.2.109"
     },
+    "nianmono": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "nianmono",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-USDvt46Ma3sPapaWvk8Ykx18hE3X3VuKI3Gu8gZZorI=",
+            "type": "url",
+            "url": "https://github.com/Euphrosina/NianMono/releases/download/v1.000/NianMono-1.000-fonts.zip"
+        },
+        "version": "1.000"
+    },
     "niri-zoom": {
         "cargoLock": {
             "Cargo.lock": [

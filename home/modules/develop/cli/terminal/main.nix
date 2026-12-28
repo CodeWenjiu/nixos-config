@@ -1,4 +1,5 @@
 {
+  desktopFont,
   ...
 }:
 {
@@ -7,6 +8,7 @@
   xdg.configFile."ghostty/config.ghostty" = {
     force = true;
     text = ''
+      font-family = ${desktopFont}
       window-decoration = none
       cursor-style-blink = false
       background-opacity = 0.75

@@ -1,0 +1,22 @@
+--- a/crates/winc-app/src/view/plugin_page.rs
++++ b/crates/winc-app/src/view/plugin_page.rs
+@@ -596,8 +596,19 @@
+         if old.edit != view.edit.0 && old.edit + 1 != view.edit.0 {
+             unchanged = false;
+         }
++        // 组字不会增加编辑计数。绘制更新折行缓存前，先核对组字变化带来的高度差。
++        let preedit_changed = typing.as_deref().is_some_and(|id| {
++            let before = measure
++                .wraps
++                .get(id)
++                .and_then(|field| field.lines.as_deref())
++                .and_then(|lines| lines.preedit.as_ref())
++                .map_or("", |(_, _, text)| text.as_str());
++            before != app.ime.field_preedit
++        });
+         if old.edit != view.edit.0
+             || previous.as_deref() != typing.as_deref()
++            || preedit_changed
+             || view.reveal.is_some()
+         {
+             let edited = (old.edit != view.edit.0)

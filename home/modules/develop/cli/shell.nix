@@ -43,6 +43,11 @@
             }
         }
 
+        # Winc otherwise sends Ctrl+Backspace as Ctrl+H (delete one character).
+        if $env.TERM_PROGRAM? == "winc" {
+          $env.config.use_kitty_protocol = true
+        }
+
         $env.PATH = ($env.PATH |
             split row (char esep) |
             append /usr/bin/env

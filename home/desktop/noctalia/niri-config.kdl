@@ -115,7 +115,7 @@ binds {
   Mod+Shift+slash { show-hotkey-overlay; }
 
   Mod+T { spawn "ghostty"; }
-  Mod+E { spawn "zeditor"; }
+  Mod+E { spawn "winc"; }
   Mod+B { spawn "firefox"; }
   Mod+F { spawn "strata"; }
   Mod+N { spawn "obsidian"; }

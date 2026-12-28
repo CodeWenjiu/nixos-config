@@ -1,3 +1,8 @@
+[nianmono]
+src.github = "Euphrosina/NianMono"
+src.prefix = "v"
+fetch.url = "https://github.com/Euphrosina/NianMono/releases/download/v$ver/NianMono-$ver-fonts.zip"
+
 [strata]
 src.github = "lgse/strata"
 src.prefix = "v"

@@ -19,7 +19,7 @@ in
     };
     Service = {
       Type = "oneshot";
-      ExecStart = ''${pkgs.python3}/bin/python3 -I ${./winc-theme.py} "${source}" "${target}"'';
+      ExecStart = ''${pkgs.nushell}/bin/nu --no-config-file ${./winc-theme.nu} "${source}" "${target}"'';
     };
     Install.WantedBy = [ "default.target" ];
   };

@@ -6,8 +6,8 @@
       PartOf = [ "graphical-session.target" ];
     };
     Service = {
-      Environment = "PATH=${lib.makeBinPath [ pkgs.wl-clipboard pkgs.ffmpeg ]}";
-      ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste -n -t text/uri-list --watch ${pkgs.python3}/bin/python3 ${./wechat-clipboard.py}";
+      Environment = "PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.wl-clipboard pkgs.ffmpeg ]}";
+      ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste -n -t text/uri-list --watch ${pkgs.nushell}/bin/nu --no-config-file --stdin ${./wechat-clipboard.nu}";
       Restart = "on-failure";
     };
     Install.WantedBy = [ "graphical-session.target" ];

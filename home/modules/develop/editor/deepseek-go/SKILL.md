@@ -7,7 +7,7 @@ Keep the main conversation in Codex. Follow the user's delegation instructions a
 
 ```sh
 printf '%s\n' 'Trace the import chain and report the relevant lines.' | \
-  python3 -I ~/.codex/skills/deepseek-go/scripts/delegate.py explorer flake.nix home/home.nix
+  nu --no-config-file --stdin ~/.codex/skills/deepseek-go/scripts/delegate.nu explorer flake.nix home/home.nix
 ```
 
 - `explorer` uses Flash to map dependencies and trace behavior.

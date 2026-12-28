@@ -4,6 +4,7 @@ let
   package = name: pkgs.callPackage (./. + "/${name}.nix") { source = sources.${name}; };
 in
 {
+  nianmono = package "nianmono";
   strata = package "strata";
   cloudy = package "cloudy";
   winc = package "winc";

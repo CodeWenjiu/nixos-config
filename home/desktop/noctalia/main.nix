@@ -1,4 +1,6 @@
 {
+  desktopFont,
+  lib,
   pkgs,
   inputs,
   ...
@@ -37,7 +39,9 @@
   programs.noctalia = {
     enable = true;
     systemd.enable = false;
-    # Use the exported GUI config directly as a TOML file
-    settings = ./config.toml;
+    settings = lib.recursiveUpdate (builtins.fromTOML (builtins.readFile ./config.toml)) {
+      bar.main.font_family = desktopFont;
+      shell.font_family = desktopFont;
+    };
   };
 }

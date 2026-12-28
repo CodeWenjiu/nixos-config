@@ -22,6 +22,14 @@
       sha256 = "sha256-tDVyl/C3IZK5pS+VvYPFgPShxr8adqRSIPEccx84JWU=";
     };
   };
+  nianmono = {
+    pname = "nianmono";
+    version = "1.000";
+    src = fetchurl {
+      url = "https://github.com/Euphrosina/NianMono/releases/download/v1.000/NianMono-1.000-fonts.zip";
+      sha256 = "sha256-USDvt46Ma3sPapaWvk8Ykx18hE3X3VuKI3Gu8gZZorI=";
+    };
+  };
   niri-zoom = {
     pname = "niri-zoom";
     version = "94f24aaa026b49961ba8768ae838d130d62d84b6";

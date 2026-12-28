@@ -145,7 +145,6 @@
     "show_whitespaces": "selection",
     "tab_size": 4,
     "terminal": {
-        "font_family": "FreeMono",
         "copy_on_select": true,
         "shell": {
             "program": "nu"
