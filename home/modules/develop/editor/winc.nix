@@ -30,7 +30,23 @@ let
       fi
     '';
   };
-  plugin = "${pkgs.localApps.winc-agent}/share/winc/plugins/winc.agent";
+  sounds = "${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo";
+  acpNotify = pkgs.writeShellScriptBin "acp-notify" ''
+    exec ${pkgs.python3}/bin/python3 -I ${./winc-acp.py} \
+      ${pkgs.pipewire}/bin/pw-play ${sounds} "$@"
+  '';
+  codexAcp = pkgs.writeShellScriptBin "codex-acp" ''
+    exec ${acpNotify}/bin/acp-notify ${pkgs.codex-acp}/bin/codex-acp "$@"
+  '';
+  # Only Winc's plugin should see the notifying adapter. Zed has its own sounds.
+  wincAgent = pkgs.localApps.winc-agent.overrideAttrs (old: {
+    nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.makeWrapper ];
+    postFixup = ''
+      wrapProgram "$out/share/winc/plugins/winc.agent/.winc-bin/winc-agent" \
+        --prefix PATH : ${lib.makeBinPath [ codexAcp acpNotify ]}
+    '';
+  });
+  plugin = "${wincAgent}/share/winc/plugins/winc.agent";
   pluginDir = "${config.xdg.configHome}/winc/plugins/winc.agent";
 in
 {
