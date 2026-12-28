@@ -52,6 +52,7 @@ in
     commands = {
       nix = "nixd";
       nushell = "nu --lsp";
+      rust = "env REQUIRE_FLAKE=1 direnv exec . rust-analyzer";
       glsl = "glsl_analyzer";
       typst = "tinymist";
       verilog = "verible-verilog-ls";
