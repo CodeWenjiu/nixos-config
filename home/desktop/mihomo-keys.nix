@@ -1,11 +1,10 @@
 { pkgs, ... }:
-# Desktop shortcuts for the mihomo service (modules/mihomo.nix). Both scripts
+# Desktop shortcuts for the mihomo service (nixos/services/mihomo.nix). Both scripts
 # talk to the local REST API, so they never need root and take effect instantly.
 let
   api = "http://127.0.0.1:9091";
 
-  # Noctalia owns org.freedesktop.Notifications on this desktop; a plain
-  # dbus-send keeps the scripts independent of any notifier package.
+  # The bar icon shows successful changes. Only notify when Mihomo is unreachable.
   notify = pkgs.writeShellScript "mihomo-notify" ''
     exec ${pkgs.dbus}/bin/dbus-send --session --type=method_call \
       --dest=org.freedesktop.Notifications /org/freedesktop/Notifications \
@@ -23,15 +22,12 @@ let
     }
     if printf '%s' "$json" | ${pkgs.jq}/bin/jq -e '.tun.enable == true' >/dev/null; then
       want=false
-      msg="TUN 已关闭"
     else
       want=true
-      msg="TUN 已开启"
     fi
     ${pkgs.curl}/bin/curl -sf -m 5 -X PATCH "$api/configs" \
       -H 'Content-Type: application/json' \
       -d "{\"tun\":{\"enable\":$want}}" >/dev/null
-    ${notify} "$msg"
   '';
 
   # niri has no OS-level proxy setting (GLib ships no GNOME proxy resolver
@@ -48,15 +44,12 @@ let
     mode=$(printf '%s' "$json" | ${pkgs.jq}/bin/jq -r '.mode')
     if [ "$mode" = "Direct" ] || [ "$mode" = "direct" ]; then
       new=rule
-      msg="代理：规则模式"
     else
       new=direct
-      msg="代理：直连模式"
     fi
     ${pkgs.curl}/bin/curl -sf -m 5 -X PATCH "$api/configs" \
       -H 'Content-Type: application/json' \
       -d "{\"mode\":\"$new\"}" >/dev/null
-    ${notify} "$msg"
   '';
 in
 {

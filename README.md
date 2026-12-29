@@ -28,6 +28,8 @@ nix flake check
 nixos-rebuild build --no-link --flake .#wenjiu
 ```
 
+`nix flake check` 会构建系统，并用临时文件检查 Mihomo 规则注入和 Noctalia 设置迁移。单独检查可运行 `nix build --no-link .#checks.x86_64-linux.mihomo` 或 `nix build --no-link .#checks.x86_64-linux.noctalia-settings`。
+
 桌面或登录配置调整后，先确认本地密码可用，保存工作，再临时激活。`test` 会实际切换服务并运行 Home Manager，应用写入的个人文件不会随系统回滚。
 
 ```nushell
@@ -51,6 +53,8 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 
 ## 桌面与编辑器
 
+- `home/desktop/niri/config.kdl` 管理快捷键。单按 Mod 切换 Noctalia 控制中心。
+- `home/desktop/noctalia/config.toml` 提供默认值。激活时，Home Manager 从 GUI 覆盖文件中移除 `bar.main` 的 `start`、`end`、`layer`、`font_family` 和 `shell.font_family`，并清理旧版两个未配置的插件占位。首次改动前备份到同目录的 `settings.toml.before-nix`。其余 GUI 设置保留。用 `noctalia config export --credentials omit` 查看合并结果。
 - Zed 只保留编辑器、字体、主题、终端和 `zed` 别名。取消 `home/modules/develop/editor/main.nix` 中的 `./zeditor.nix` 导入即可移除。已有按键、Agent 权限、对话与归档仍由用户管理。Winc 继续读取 Noctalia 生成的 Zed 格式主题，转换过程不依赖 Zed 可执行文件。
 
 ## 更新系统和本地软件包

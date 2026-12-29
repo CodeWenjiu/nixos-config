@@ -1,4 +1,5 @@
 {
+  config,
   desktopFont,
   lib,
   pkgs,
@@ -8,12 +9,9 @@
 {
   imports = [
     inputs.noctalia.homeModules.default
-    ./niri.nix
   ];
 
   home.packages = with pkgs; [
-    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-
     gpu-screen-recorder
     mpvpaper
     wf-recorder
@@ -22,8 +20,6 @@
 
     bibata-cursors
     papirus-icon-theme
-
-    xwayland-satellite
   ];
 
   # mpv-hook.lua: auto-sync video wallpaper colors to noctalia theme
@@ -36,7 +32,16 @@
   # the plugin Nix-managed and read-only for Noctalia.
   xdg.configFile."noctalia-plugins/mihomo-status".source = ./plugins/mihomo-status;
 
+  home.activation.noctaliaSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    state="''${NOCTALIA_STATE_HOME:-${config.xdg.stateHome}}/noctalia/settings.toml"
+    if [[ -f "$state" && ! -L "$state" ]]; then
+      run ${lib.getExe pkgs.nushell} --no-config-file ${./managed-settings.nu} "$state" ||
+        echo "Noctalia settings could not be migrated. Check $state" >&2
+    fi
+  '';
+
   programs.noctalia = {
+    package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
     enable = true;
     systemd.enable = false;
     settings = lib.recursiveUpdate (builtins.fromTOML (builtins.readFile ./config.toml)) {

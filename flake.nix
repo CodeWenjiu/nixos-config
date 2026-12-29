@@ -73,6 +73,7 @@
 
       checks.${system} = {
         wenjiu = config.system.build.toplevel;
+        noctalia-settings = import ./checks/noctalia.nix { inherit pkgs; };
         mihomo = import ./checks/mihomo.nix {
           inherit pkgs;
           injectRules = config.systemd.services.mihomo.serviceConfig.ExecStartPre;

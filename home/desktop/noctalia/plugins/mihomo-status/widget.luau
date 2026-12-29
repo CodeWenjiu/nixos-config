@@ -1,95 +1,52 @@
--- Mirrors the two switches bound to CTRL+Mod+T / CTRL+Mod+P in
--- home/desktop/mihomo-keys.nix. The mihomo REST API is the source of truth, so
--- the widget reports what the core is actually doing instead of what was last
--- toggled - including "not running", which those scripts only surface through
--- a transient notification.
---
--- The bar is docked left and only 36px thick, so the label is sized to fit the
--- capsule and the layout follows the bar's axis: a column on a side bar, a row
--- on a horizontal one.
+-- One square icon fits both orientations of the 36px bar. The shield's
+-- fill shows TUN, while the symbol inside shows Mihomo's routing mode.
 local API = "http://127.0.0.1:9091/configs"
+local SIZE = 20
+local modes = { rule = "规则", direct = "直连", global = "全局" }
+local request = 0
 
 noctalia.setUpdateInterval(3000)
 
-local running = false
-local tun = false
-local mode = nil
-
-local function describe()
-  if not running then
-    return "shield-off", "--", "on_surface_variant"
-  end
-
-  local label = "?"
-  if mode == "rule" then
-    label = "RULE"
-  elseif mode == "direct" then
-    label = "DIRECT"
-  elseif mode then
-    label = mode:upper()
-  end
-
-  local glyph = tun and "shield-check" or "shield-off"
-  local color = tun and "primary" or "on_surface_variant"
-  return glyph, label, color
+local function unavailable()
+  barWidget.setImage("icons/unavailable.svg", false, SIZE)
+  barWidget.setTooltip("无法读取 Mihomo 状态")
 end
 
-local function paint()
-  local glyph, label, color = describe()
-
-  local vertical = barWidget.isVertical()
-  local container = vertical and ui.column or ui.row
-
-  local label_props = { text = label, color = color }
-  if vertical then
-    label_props.fontSize = 8
+local function paint(cfg)
+  if type(cfg) ~= "table" or type(cfg.tun) ~= "table" or type(cfg.tun.enable) ~= "boolean" then
+    unavailable()
+    return
   end
 
-  barWidget.render(container({ gap = 2, align = "center" }, {
-    ui.glyph({ name = glyph, size = 14, color = color }),
-    ui.label(label_props),
-  }))
-
-  if running then
-    barWidget.setTooltip("TUN " .. (tun and "on" or "off") .. "  ·  routing " .. label)
-  else
-    barWidget.setTooltip("mihomo is not running")
-  end
+  local mode = type(cfg.mode) == "string" and cfg.mode:lower() or ""
+  local tun = cfg.tun.enable
+  local icon = modes[mode] and mode or "unknown"
+  barWidget.setImage("icons/" .. icon .. (tun and "-on.svg" or "-off.svg"), false, SIZE)
+  barWidget.setTooltip({
+    { "TUN", tun and "已开启" or "已关闭" },
+    { "路由", modes[mode] or "未知" },
+    { "左键", "切换 TUN" },
+    { "右键", "切换规则 / 直连" },
+  })
 end
 
 local function refresh()
+  -- A pending poll may finish after a click has already fetched the new state.
+  request = request + 1
+  local current = request
   local started = noctalia.http({ url = API }, function(res)
-    if not res.ok or res.status ~= 200 then
-      running, tun, mode = false, false, nil
-      paint()
+    if current ~= request then
       return
     end
-
-    local cfg = noctalia.json.decode(res.body)
-    if type(cfg) ~= "table" then
-      running, tun, mode = false, false, nil
-      paint()
-      return
+    if res.ok and res.status == 200 then
+      paint(noctalia.json.decode(res.body or ""))
+    else
+      unavailable()
     end
-
-    running = true
-    tun = type(cfg.tun) == "table" and cfg.tun.enable == true
-    mode = type(cfg.mode) == "string" and cfg.mode:lower() or nil
-    paint()
   end)
-
   if not started then
-    running, tun, mode = false, false, nil
-    paint()
+    unavailable()
   end
-end
-
-local function toggle(command)
-  noctalia.runAsync({ command }, function()
-    -- runAsync reports back once the helper has exited, and the helper only
-    -- exits after its PATCH landed, so this reads the new state.
-    refresh()
-  end)
 end
 
 function update()
@@ -97,9 +54,9 @@ function update()
 end
 
 function onClick()
-  toggle("mihomo-tun-toggle")
+  noctalia.runAsync({ "mihomo-tun-toggle" }, refresh)
 end
 
 function onRightClick()
-  toggle("mihomo-proxy-toggle")
+  noctalia.runAsync({ "mihomo-proxy-toggle" }, refresh)
 end

@@ -119,6 +119,10 @@ binds {
   Mod+B { spawn "firefox"; }
   Mod+F { spawn "strata"; }
   Mod+N { spawn "obsidian"; }
+
+  Mod {
+    release { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
+  }
   Mod+A { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
   Mod+W { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
   Mod+Shift+W { spawn "noctalia" "msg" "panel-toggle" "noctalia/mpvpaper:picker"; }
