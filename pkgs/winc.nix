@@ -1,6 +1,6 @@
 { pkgs, lib, source }:
 let
-  # Recheck IME wrapping and large image pastes on the next release.
+  # Recheck IME wrapping, large image pastes and focus commands on the next release.
   editor = if source.version == "0.4.0" then "${patched}/bin/winc" else "usr/bin/winc";
   patched = pkgs.rustPlatform.buildRustPackage {
     pname = "winc";
@@ -12,7 +12,7 @@ let
     # Enable JPEG encoding in the image crate already used by the clipboard.
     cargoPatches = [ ./winc-paste-images.patch ];
     cargoHash = "sha256-bXSZgR4M4/JgSFfWjcwvjB2nI0m07jTnVAos/gyLMtI=";
-    patches = [ ./winc-ime.patch ];
+    patches = [ ./winc-ime.patch ./winc-focus.patch ];
     nativeBuildInputs = [ pkgs.pkg-config pkgs.dpkg ];
     buildInputs = [ pkgs.fontconfig pkgs.wayland ];
     cargoBuildFlags = [ "-p" "winc" ];

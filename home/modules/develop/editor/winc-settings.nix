@@ -74,6 +74,11 @@ in
 
   keyboard.keymap = "vscode";
   keyboard.shortcuts = {
+    focusFiles = [ "alt+h" ];
+    focusTerminal = [ "alt+j" ];
+    focusEditor = [ "alt+k" ];
+    focusAgentInput = [ "alt+l" ];
+
     previousPane = previous;
     nextPane = next;
     previousTerminalPane = previous;

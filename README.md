@@ -67,8 +67,11 @@ Winc 和 Zed 并存，不改变默认编辑器。用 `winc .` 打开项目，在
 
 `sysup-pkgs winc` 一起更新编辑器、官方 Agent 插件及其 Linux 二进制。Winc 不扫描软链接插件，Home Manager 激活时会同步 `~/.config/winc/plugins/winc.agent/` 中带 `.nix-managed` 标记的安装；不会接管手动安装的同名目录。请用上述命令更新受管插件，而不是在编辑器中重装。
 
-Winc 0.4.0 的主程序由 Nix 从源码构建。升级到其他版本会自动恢复使用官方二进制，届时需复查以下两项行为。
+更新 Winc 主程序或补丁后，保存工作并关闭所有 Winc 窗口，再从外部终端运行 `winc .`。内置「重启」会沿用旧的 Nix Store 路径，可能提示新命令不存在。要保留旧窗口并单独验证新版，可用 `winc --new-instance .`。
 
+Winc 0.4.0 的主程序由 Nix 从源码构建。升级到其他版本会自动恢复使用官方二进制，届时需复查以下补丁。
+
+- `pkgs/winc-focus.patch` 增加四个聚焦命令。按 `Alt+H` 聚焦文件树，`Alt+J` 聚焦终端，`Alt+K` 回到当前编辑区，`Alt+L` 聚焦 Agent 输入框。面板关闭时自动展开，重复按键不会收起面板。
 - `pkgs/winc-ime.patch` 修复中文输入法组字跨行后对话框仍只有一行的问题。在 Agent 输入框里打字到行尾，再输入拼音并选词，检查输入框能否随文字展开、清空后缩回一行。
 - `pkgs/winc-paste-images.patch` 让 Agent 输入框的 `Ctrl+V` 自动处理大图。剪贴板位图优先使用 PNG，普通 4K 截图只要编码后不超过 3 MB 就能保留原分辨率。超出限制时，不透明图片可转为 JPEG，透明图片保留 PNG，必要时等比缩小。只转换附件副本，剪贴板和文件原件保持不变。
 
@@ -78,7 +81,7 @@ Winc 0.4.0 的主程序由 Nix 从源码构建。升级到其他版本会自动�
 
 - `Alt+方向键` 或 `Alt+Shift+H/J/K/L`：Winc 0.4 只支持循环切换分屏，左/上为上一屏，右/下为下一屏。编辑区与终端各自循环。`Ctrl+K` 后按 `→` 或 `↓` 创建分屏，改按 `Alt+↑/↓` 移动代码行。
 - `Ctrl+V`：在终端粘贴。`Ctrl+Shift+L`：清空终端。
-- `Ctrl+?` 或 `Ctrl+Alt+B`：打开 Agent；`Ctrl+>` 或 `Ctrl+Alt+I`：添加选区。须先在插件设置中启用并授权 Agent。
+- 用 `Ctrl+?` 或 `Ctrl+Alt+B` 展开或收起 Agent 面板，用 `Ctrl+>` 或 `Ctrl+Alt+I` 添加选区。须先在插件设置中启用并授权 Agent。
 
 ### Codex 委派给 DeepSeek
 

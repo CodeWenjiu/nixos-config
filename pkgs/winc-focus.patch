@@ -1,0 +1,315 @@
+diff --git a/crates/winc-app/src/app/input/actions.rs b/crates/winc-app/src/app/input/actions.rs
+index cd9ac3b..2aa61b2 100644
+--- a/crates/winc-app/src/app/input/actions.rs
++++ b/crates/winc-app/src/app/input/actions.rs
+@@ -613,6 +613,21 @@ impl App {
+             ToggleSidebar => self.toggle_sidebar(),
+             CollapseAllFolders => self.run_tree_tool(winc_layout::TreeTool::CollapseAll),
+             FocusSidebar => self.focus_sidebar(),
++            FocusFiles => self.show_files(),
++            FocusTerminal => {
++                // 终端内重复聚焦时不触发收起面板的分支。
++                if self.focus.in_terminal() {
++                    self.set_focus(Focus::Terminal);
++                } else {
++                    self.toggle_terminal();
++                }
++            }
++            FocusEditor => {
++                self.make_room_for_editor();
++                self.set_focus(Focus::Editor);
++                self.activate_editor_terminal();
++            }
++            FocusAgentInput => self.focus_agent_input(),
+             ShowFiles => self.toggle_files(),
+             IncreaseFontSize => self.step_font_size(Some(true)),
+             DecreaseFontSize => self.step_font_size(Some(false)),
+diff --git a/crates/winc-app/src/app/plugins/panel.rs b/crates/winc-app/src/app/plugins/panel.rs
+index 338893e..c574d45 100644
+--- a/crates/winc-app/src/app/plugins/panel.rs
++++ b/crates/winc-app/src/app/plugins/panel.rs
+@@ -26,6 +26,8 @@ pub(crate) struct PanelState {
+     motion: Option<SidebarMotion>,
+     /// 面板显示的页面：（插件标识，页面标识）。
+     page: Option<(String, String)>,
++    /// 快捷键指定的输入框，等待面板展开和插件启用控件。
++    pending_field: Option<&'static str>,
+     /// 最近一次排版（放置终端与大纲之前）窗口是否放得下面板。
+     fits: Option<bool>,
+ }
+@@ -60,6 +62,7 @@ impl App {
+                 panel.motion = None;
+             }
+         }
++        self.focus_pending_panel_field();
+     }
+
+     /// 面板的展开、收起动画是否正在进行。
+@@ -242,7 +245,49 @@ impl App {
+         if shown {
+             self.set_plugin_panel_open(false);
+         } else {
+-            self.show_plugin_panel_page(plugin, page);
++            self.show_plugin_panel_page(plugin, page, None);
++        }
++    }
++
++    /// 打开智能体对话，已在输入框中时保留光标、选区和组字。
++    pub(in crate::app) fn focus_agent_input(&mut self) {
++        if self.focus == Focus::PageField
++            && self
++                .keyboard_page()
++                .and_then(|doc| self.plugin_page(doc))
++                .is_some_and(|page| {
++                    page.plugin == "winc.agent"
++                        && page.page == "agent"
++                        && page.focus.as_deref() == Some("input")
++                })
++        {
++            return;
++        }
++        self.show_plugin_panel_page("winc.agent", "agent", Some("input"));
++    }
++
++    /// 插件首次启动时输入框可能尚不可用。等待期间用户离开面板或改用鼠标就取消。
++    fn focus_pending_panel_field(&mut self) {
++        let Some(id) = self.plugin_panel().and_then(|panel| panel.pending_field) else {
++            return;
++        };
++        if self.focus == Focus::PanelPage && self.plugins.as_ref().is_some_and(|p| p.pages.keyboard)
++        {
++            let Some(doc) = self.shown_panel_page() else {
++                return;
++            };
++            if self.page_shows_focus(doc) {
++                if self.plugin_page(doc).and_then(|page| page.action_of(id))
++                    != Some(pages::PageAction::Field)
++                {
++                    return;
++                }
++                self.page_interaction(Some(doc));
++                self.request_page_field_focus(doc, id.to_owned(), None);
++            }
++        }
++        if let Some(plugins) = self.plugins.as_mut() {
++            plugins.pages.panel.pending_field = None;
+         }
+     }
+
+@@ -257,7 +302,7 @@ impl App {
+
+     /// 展开面板并显示插件 `plugin` 的面板页面 `page`，键盘焦点交给页面。页面第一次显示时登记
+     /// 页面，进程已在运行时告诉进程页面已打开，没有运行时启动它。
+-    fn show_plugin_panel_page(&mut self, plugin: &str, page: &str) {
++    fn show_plugin_panel_page(&mut self, plugin: &str, page: &str, field: Option<&'static str>) {
+         if !self.code_page_in_panel(plugin, page) {
+             return;
+         }
+@@ -284,6 +329,13 @@ impl App {
+         }
+         self.activate_page(plugin, doc, opened);
+         self.code_interacted(plugin);
++        if let Some(plugins) = self.plugins.as_mut() {
++            plugins.pages.panel.pending_field = field.filter(|_| fits);
++        }
++        if fits && field.is_some() {
++            self.set_page_keyboard(true);
++            self.focus_pending_panel_field();
++        }
+         self.request_redraw();
+     }
+
+@@ -307,11 +359,17 @@ impl App {
+
+     /// 结束面板页面所属输入框的组字，键盘焦点在面板上时交回编辑区。
+     fn blur_panel_page(&mut self) {
++        if let Some(plugins) = self.plugins.as_mut() {
++            plugins.pages.panel.pending_field = None;
++        }
+         self.blur_docked_page(true);
+     }
+
+     /// 处理键盘焦点在面板页面上时的按键 `event`，见 [`App::on_key_docked_page`]。
+     pub(in crate::app) fn on_key_panel_page(&mut self, event: &winit::event::KeyEvent) {
++        if let Some(plugins) = self.plugins.as_mut() {
++            plugins.pages.panel.pending_field = None;
++        }
+         self.on_key_docked_page(self.shown_panel_page(), event);
+     }
+
+@@ -383,7 +441,7 @@ mod tests {
+             (0.0, 3),
+         );
+         app.set_focus(Focus::Editor);
+-        app.show_plugin_panel_page(ID, "chat");
++        app.show_plugin_panel_page(ID, "chat", None);
+         assert_eq!(app.layout.plugin_panel, Rect::default());
+         assert_eq!(app.focus, Focus::Editor);
+     }
+diff --git a/crates/winc-app/src/app/terminal/shortcuts.rs b/crates/winc-app/src/app/terminal/shortcuts.rs
+index 832413b..a6d2b9d 100644
+--- a/crates/winc-app/src/app/terminal/shortcuts.rs
++++ b/crates/winc-app/src/app/terminal/shortcuts.rs
+@@ -161,7 +161,11 @@ fn control_char(stroke: Stroke) -> bool {
+ fn terminal_reserved(action: Action) -> bool {
+     matches!(
+         action,
+-        Action::ToggleTerminal
++        Action::FocusFiles
++            | Action::FocusTerminal
++            | Action::FocusEditor
++            | Action::FocusAgentInput
++            | Action::ToggleTerminal
+             | Action::ToggleTerminalPanel
+             | Action::ToggleOtherTerminalPanel
+             | Action::MoveTerminalToOtherDock
+diff --git a/crates/winc-i18n/locales/en-US/commands.ftl b/crates/winc-i18n/locales/en-US/commands.ftl
+index 9f2a38e..6e3b9eb 100644
+--- a/crates/winc-i18n/locales/en-US/commands.ftl
++++ b/crates/winc-i18n/locales/en-US/commands.ftl
+@@ -259,6 +259,10 @@ cmd-find-in-folder = Find in Folder…
+ cmd-collapse-all-folders = Collapse All Folders
+ cmd-toggle-sidebar = Show or Hide Sidebar
+ cmd-focus-sidebar = Focus Sidebar
++cmd-focus-files = Focus File Tree
++cmd-focus-terminal = Focus Terminal
++cmd-focus-editor = Focus Editor
++cmd-focus-agent-input = Focus Agent Input
+ cmd-show-files = Show or Hide Files
+ cmd-show-outline = Show or Hide Outline
+ cmd-toggle-problems = Show or Hide Problems
+diff --git a/crates/winc-i18n/locales/zh-CN/commands.ftl b/crates/winc-i18n/locales/zh-CN/commands.ftl
+index ebcb2f0..bee91fd 100644
+--- a/crates/winc-i18n/locales/zh-CN/commands.ftl
++++ b/crates/winc-i18n/locales/zh-CN/commands.ftl
+@@ -259,6 +259,10 @@ cmd-find-in-folder = 在目录中查找…
+ cmd-collapse-all-folders = 折叠所有目录
+ cmd-toggle-sidebar = 显示或隐藏侧栏
+ cmd-focus-sidebar = 聚焦到侧栏
++cmd-focus-files = 聚焦到文件树
++cmd-focus-terminal = 聚焦到终端
++cmd-focus-editor = 聚焦到编辑区
++cmd-focus-agent-input = 聚焦到智能体输入框
+ cmd-show-files = 显示或隐藏文件
+ cmd-show-outline = 显示或隐藏大纲
+ cmd-toggle-problems = 显示或隐藏问题面板
+diff --git a/crates/winc-keymap/src/action/english.rs b/crates/winc-keymap/src/action/english.rs
+index bbc0326..e20cf5a 100644
+--- a/crates/winc-keymap/src/action/english.rs
++++ b/crates/winc-keymap/src/action/english.rs
+@@ -260,6 +260,10 @@ impl Action {
+             CollapseAllFolders => "Collapse All Folders",
+             ToggleSidebar => "Toggle Sidebar",
+             FocusSidebar => "Focus Sidebar",
++            FocusFiles => "Focus File Tree",
++            FocusTerminal => "Focus Terminal",
++            FocusEditor => "Focus Editor",
++            FocusAgentInput => "Focus Agent Input",
+             ShowFiles => "Show Explorer",
+             ShowOutline => "Show or Hide Outline",
+             ToggleProblems => "Show or Hide Problems",
+diff --git a/crates/winc-keymap/src/action/group.rs b/crates/winc-keymap/src/action/group.rs
+index 6a61f66..0110b37 100644
+--- a/crates/winc-keymap/src/action/group.rs
++++ b/crates/winc-keymap/src/action/group.rs
+@@ -234,6 +234,10 @@ impl Action {
+             | CollapseAllFolders => Group::Tree,
+             ToggleSidebar
+             | FocusSidebar
++            | FocusFiles
++            | FocusTerminal
++            | FocusEditor
++            | FocusAgentInput
+             | ShowFiles
+             | ShowOutline
+             | ToggleProblems
+@@ -444,7 +448,8 @@ impl Action {
+             | Action::ShowCommit
+             | Action::GitFocusChanges
+             | Action::GitRevertChange => Some(Module::Git),
+-            Action::ToggleTerminal
++            Action::FocusTerminal
++            | Action::ToggleTerminal
+             | Action::ToggleTerminalPanel
+             | Action::ToggleOtherTerminalPanel
+             | Action::RunConfiguration
+@@ -504,7 +509,8 @@ impl Action {
+             Action::RemoteConnect | Action::RemoteDisconnect | Action::RemoteForwardPort => {
+                 Some(Module::Remote)
+             }
+-            Action::InsertSnippet
++            Action::FocusAgentInput
++            | Action::InsertSnippet
+             | Action::NewPlugin
+             | Action::NewCodePlugin
+             | Action::EditSnippets
+diff --git a/crates/winc-keymap/src/action/list.rs b/crates/winc-keymap/src/action/list.rs
+index 7a84c04..b4f65d9 100644
+--- a/crates/winc-keymap/src/action/list.rs
++++ b/crates/winc-keymap/src/action/list.rs
+@@ -261,6 +261,10 @@ pub const ACTIONS: &[Action] = {
+         CollapseAllFolders,
+         ToggleSidebar,
+         FocusSidebar,
++        FocusFiles,
++        FocusTerminal,
++        FocusEditor,
++        FocusAgentInput,
+         ShowFiles,
+         ShowOutline,
+         ToggleProblems,
+diff --git a/crates/winc-keymap/src/action/pinyin.rs b/crates/winc-keymap/src/action/pinyin.rs
+index 1b29c97..f754ac5 100644
+--- a/crates/winc-keymap/src/action/pinyin.rs
++++ b/crates/winc-keymap/src/action/pinyin.rs
+@@ -289,6 +289,10 @@ impl Action {
+             CollapseAllFolders => "zhediesuoyoumulu zdsyml",
+             ToggleSidebar => "xianshihuoyincangcelan xshyccl",
+             FocusSidebar => "jujiaodaocelan jjdcl",
++            FocusFiles => "jujiaodaowenjianshu jjdwjs",
++            FocusTerminal => "jujiaodaozhongduan jjdzd",
++            FocusEditor => "jujiaodaobianjiqu jjdbjq",
++            FocusAgentInput => "jujiaodaozhinengtishurukuang jjdzntsrk",
+             ShowFiles => "xianshihuoyincangwenjian xshycwj",
+             ShowOutline => "xianshihuoyincangdagang xshycdg",
+             ToggleProblems => "xianshihuoyincangwentimianban xshycwtmb",
+diff --git a/crates/winc-keymap/src/action/title.rs b/crates/winc-keymap/src/action/title.rs
+index 5b4907e..e8a372d 100644
+--- a/crates/winc-keymap/src/action/title.rs
++++ b/crates/winc-keymap/src/action/title.rs
+@@ -274,6 +274,10 @@ impl Action {
+             CollapseAllFolders => t!("cmd-collapse-all-folders"),
+             ToggleSidebar => t!("cmd-toggle-sidebar"),
+             FocusSidebar => t!("cmd-focus-sidebar"),
++            FocusFiles => t!("cmd-focus-files"),
++            FocusTerminal => t!("cmd-focus-terminal"),
++            FocusEditor => t!("cmd-focus-editor"),
++            FocusAgentInput => t!("cmd-focus-agent-input"),
+             ShowFiles => t!("cmd-show-files"),
+             ShowOutline => t!("cmd-show-outline"),
+             ToggleProblems => t!("cmd-toggle-problems"),
+diff --git a/crates/winc-keymap/src/action.rs b/crates/winc-keymap/src/action.rs
+index 19b7006..75f5b59 100644
+--- a/crates/winc-keymap/src/action.rs
++++ b/crates/winc-keymap/src/action.rs
+@@ -357,6 +357,10 @@ pub enum Action {
+
+     ToggleSidebar,
+     FocusSidebar,
++    FocusFiles,
++    FocusTerminal,
++    FocusEditor,
++    FocusAgentInput,
+     ShowFiles,
+     ShowOutline,
+     /// 显示或隐藏问题面板。
+@@ -679,6 +683,9 @@ impl Action {
+     /// 返回没有预设快捷键时，自定义绑定的生效范围。
+     pub fn unbound_scope(self) -> super::When {
+         match self {
++            Self::FocusFiles | Self::FocusTerminal | Self::FocusEditor | Self::FocusAgentInput => {
++                super::When::Everywhere
++            }
+             Self::CopyAsPrompt | Self::FindInFolder => super::When::Tree,
+             Self::DiffCopyToLeft
+             | Self::DiffCopyToRight
