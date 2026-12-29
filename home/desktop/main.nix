@@ -6,9 +6,5 @@
     ./mihomo-keys.nix
   ];
 
-  home.packages = with pkgs; [
-    brightnessctl
-    pamixer
-    wl-clipboard
-  ];
+  home.packages = [ pkgs.wl-clipboard ];
 }

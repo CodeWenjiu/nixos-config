@@ -55,7 +55,7 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 
 - `home/desktop/niri/config.kdl` 管理快捷键。单按 Mod 切换 Noctalia 控制中心。
 - `home/desktop/noctalia/config.toml` 提供默认值。激活时，Home Manager 从 GUI 覆盖文件中移除 `bar.main` 的 `start`、`end`、`layer`、`font_family` 和 `shell.font_family`，并清理旧版两个未配置的插件占位。首次改动前备份到同目录的 `settings.toml.before-nix`。其余 GUI 设置保留。用 `noctalia config export --credentials omit` 查看合并结果。
-- Noctalia 从 `home/desktop/noctalia/strata.toml` 和 `winc.json` 直接生成 Strata 和 Winc 的主题。激活时会从已有的 GUI 模板列表移除旧的 `zed` 项，保留其他选择。
+- Noctalia 从 `home/desktop/noctalia/strata.toml` 和 `winc.json` 直接生成 Strata 和 Winc 的主题。激活时会从已有的 GUI 模板列表移除旧的 `zed` 和 `cava` 项，保留其他选择。
 
 ## 更新系统和本地软件包
 

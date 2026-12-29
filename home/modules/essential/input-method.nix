@@ -73,11 +73,8 @@ in
       systemd.enable = false;
 
       addons = with pkgs; [
-        fcitx5-rime
         qt6Packages.fcitx5-chinese-addons
-        fcitx5-material-color
         qt6Packages.fcitx5-qt
-
         wowtype
       ];
 

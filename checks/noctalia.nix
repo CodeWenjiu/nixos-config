@@ -14,6 +14,7 @@ pkgs.runCommand "check-noctalia-settings" { nativeBuildInputs = [ pkgs.nushell ]
   font_family = "Fira Code"
   telemetry_enabled = false
   [theme.templates]
+  builtin_ids = ["ghostty", "cava", "niri"]
   community_ids = ["obsidian", "zed", "steam"]
   [widget.cat]
   type = "noctalia/bongocat:cat"
@@ -28,6 +29,7 @@ pkgs.runCommand "check-noctalia-settings" { nativeBuildInputs = [ pkgs.nushell ]
     let before = (open original.toml)
     let expected = ($before
       | reject bar.main.font_family bar.main.layer bar.main.start bar.main.end shell.font_family widget.cat
+      | update theme.templates.builtin_ids ["ghostty" "niri"]
       | update theme.templates.community_ids ["obsidian" "steam"])
     if (open settings.toml) != $expected { error make {msg: "Unexpected GUI settings after migration"} }
   '

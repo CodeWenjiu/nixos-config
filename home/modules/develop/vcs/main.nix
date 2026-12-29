@@ -7,9 +7,6 @@
     git
     gh
     lazygit
-
-    jujutsu
-    jjui
   ];
 
   programs.git = {
@@ -23,6 +20,4 @@
       pull.rebase = true;
     };
   };
-
-  xdg.configFile."jj".source = ./jj;
 }

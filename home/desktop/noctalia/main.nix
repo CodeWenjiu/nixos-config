@@ -15,8 +15,6 @@
     gpu-screen-recorder
     mpvpaper
     wf-recorder
-    cava
-    wlsunset
 
     bibata-cursors
     papirus-icon-theme

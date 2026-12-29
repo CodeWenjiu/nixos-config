@@ -10,7 +10,6 @@
     ./music.nix
     ./doc.nix
     ./mime.nix
-    ./email.nix
     ./video.nix
     ./obs.nix
     ./niri-zoom.nix

@@ -27,7 +27,5 @@ in
     wechatWithStrata
     pkgsLazy.discord
     qq
-
-    guvcview
   ];
 }

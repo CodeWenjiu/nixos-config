@@ -6,7 +6,6 @@
   home.packages = with pkgs; [
     zip
     unzip
-    wine
   ];
 
   imports = [

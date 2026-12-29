@@ -260,7 +260,6 @@ wallpaper_scheme = "soft"
     builtin_ids = [
         "alacritty",
         "btop",
-        "cava",
         "emacs",
         "foot",
         "gtk3",

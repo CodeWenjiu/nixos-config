@@ -6,6 +6,10 @@ def main [file: string] {
     let state = ($raw | from toml)
     mut kept = ($state | reject -o bar.main.font_family bar.main.start bar.main.end bar.main.layer shell.font_family)
     # Drop only retired app templates from the GUI overrides.
+    let builtin = ($state.theme?.templates?.builtin_ids? | default [])
+    if "cava" in $builtin {
+        $kept = ($kept | update theme.templates.builtin_ids ($builtin | where $it != "cava"))
+    }
     let community = ($state.theme?.templates?.community_ids? | default [])
     if "zed" in $community {
         $kept = ($kept | update theme.templates.community_ids ($community | where $it != "zed"))

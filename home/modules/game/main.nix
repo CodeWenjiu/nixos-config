@@ -8,7 +8,6 @@
     gamescope
     steam-run
     protontricks
-    winetricks
     lutris
     mangohud
     mesa-demos
@@ -19,7 +18,6 @@
     protonplus
 
     android-tools
-    qtscrcpy
   ];
 
   # Intel 的 LIBVA/Vulkan 变量在 home/platform/x86/intel.nix。
