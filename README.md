@@ -73,6 +73,12 @@ sysup-all          # 先 nix flake update，再 sysup-pkgs
 - `pkgs/_sources/` 只存放 nvfetcher 生成的文件，和 `flake.lock` 一样纳入版本控制，不要手改。Zener 编译器和标准库一起更新；`niri-zoom` 使用上游的 `Cargo.lock`，新路径会自动标记 `git add -N`，提交时记得包含旧路径的删除。
 - 单包验证示例：`nix build --no-link .#zener`。在 `sysup-all` 第二步失败时，`flake.lock` 可能已更新；检查差异后可单独重试 `sysup-pkgs`。
 
+## 输入法
+
+在 [input-method.nix](home/modules/essential/input-method.nix) 的 `fcitx5.settings` 中修改输入法组、快捷键、候选框和 WowType 偏好。首次登录即可用 `Ctrl+Space` 在美式键盘和 WowType 之间切换，各应用共享中英文状态。候选框沿用桌面主字体，明暗主题跟随系统。
+
+Home Manager 按文件管理 `~/.config/fcitx5/` 下的 `config`、`profile` 和 `conf/{classicui,wowtype,chttrans}.conf`。图形设置工具对这些文件的修改可能在下次激活时被覆盖。个人词库、学习记录和缓存留在本机。
+
 ## 字体
 
 在 `nixos/desktop/fonts.nix` 统一设置主字体和回退顺序。界面、正文和等宽文本默认都用 [NianMono](https://github.com/Euphrosina/NianMono)。Noto 补充中日韩字符、其他文字、符号、公式、乐谱和彩色表情，Symbols Nerd Font Mono 补终端图标，Jigmo 补生僻汉字。Home Manager 从系统配置读取主字体，Noctalia 继续管理主题和 CSS。网页自带字体、文档内嵌字体和沙箱应用可能有自己的选择。
