@@ -4,7 +4,7 @@
   ...
 }:
 let
-  # The Web UI is published on the tailnet by modules/tailscale.nix (a root
+  # The Web UI is published on the tailnet by nixos/services/tailscale.nix (a root
   # oneshot running `tailscale serve`); dsh itself only needs to know which
   # authority the remote browser will use, or every /api call is rejected by
   # the browser-trust fence.

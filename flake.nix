@@ -1,19 +1,6 @@
 {
   description = "wenjiu's NixOS configuration";
 
-  nixConfig = {
-    extra-substituters = [
-      "https://nix-community.cachix.org"
-      "https://niri-epireyn.cachix.org"
-      "https://noctalia.cachix.org"
-    ];
-    extra-trusted-public-keys = [
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      "niri-epireyn.cachix.org-1:tlVyFN7CtsDT+ZcLPS+ekFWeT1X6X4OqvWqbBMyIzFA="
-      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-    ];
-  };
-
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
 
@@ -49,7 +36,6 @@
     # boot
     minegrub-theme.url = "github:Lxtharia/minegrub-theme";
 
-    # nur.url = "github:nix-community/NUR";
     vscode-server.url = "github:nix-community/nixos-vscode-server";
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -72,133 +58,24 @@
     };
   };
 
-  outputs =
-    {
-      self,
-
-      minegrub-theme,
-
-      nixpkgs,
-      nixpkgs-lazy,
-      # nur,
-      vscode-server,
-      home-manager,
-
-      niri,
-      ...
-    }@inputs:
+  outputs = inputs@{ nixpkgs, ... }:
     let
-      lib = nixpkgs.lib;
-
-      # 每台主机的骨架。system 由 host 自己声明，加机器不用改这里。
-      #
-      #   system        目标平台（x86_64-linux / aarch64-linux）
-      #   hostPath      hosts/<name>，里面放 hardware-configuration.nix 和主机差异
-      #   user          桌面栈的 Home Manager 用户
-      #   desktop       是否装桌面栈（niri/noctalia/craftapps/vscode-server/HM）
-      #   extraModules  该主机额外的模块
-      mkHost =
-        {
-          system,
-          hostPath,
-          user ? "wenjiu",
-          desktop ? true,
-          extraModules ? [ ],
-        }:
-        lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit inputs nixpkgs-lazy; };
-          modules =
-            [
-              hostPath
-
-              {
-                nixpkgs.config.allowUnfree = true;
-                # Provides pkgs.niri-unstable from the niri flake input.
-                nixpkgs.overlays = [ inputs.niri.overlays.niri ];
-              }
-
-              # nixpkgs and home-manager both define programs.noctalia — keep flake's
-              { disabledModules = [ "programs/wayland/noctalia.nix" ]; }
-            ]
-            ++ lib.optionals desktop [
-              minegrub-theme.nixosModules.default
-
-              inputs.noctalia.nixosModules.default
-
-              # Craft 系列：系统层只负责 /usr/share/fonts 链接；
-              # 具体启用哪些 app 在 Home Manager 的 doc.nix 里选。
-              inputs.nix-craftapps.nixosModules.default
-              { programs.craftapps.enable = true; }
-
-              vscode-server.nixosModules.default
-              (
-                { ... }:
-                {
-                  services.vscode-server.enable = true;
-                }
-              )
-
-              inputs.home-manager.nixosModules.home-manager
-              {
-                home-manager.useGlobalPkgs = false;
-                home-manager.useUserPackages = true;
-                home-manager.backupFileExtension = "backup";
-                # Apps (zed, etc.) rewrite their HM-managed files in place;
-                # clobber stale .backup files instead of aborting activation.
-                home-manager.overwriteBackup = true;
-
-                home-manager.extraSpecialArgs = {
-                  inherit inputs;
-                };
-
-                home-manager.sharedModules = [
-                  inputs.nix-craftapps.homeManagerModules.default
-                ];
-
-                home-manager.users.${user} =
-                  { ... }:
-                  {
-                    nixpkgs.config.allowUnfree = true;
-                    # home-manager.useGlobalPkgs = false, so the overlay needs to
-                    # be applied to the home-manager pkgs as well.
-                    nixpkgs.overlays = [
-                      inputs.niri.overlays.niri
-                      (final: _: { localApps = import ./pkgs final; })
-                    ];
-                    imports = [
-                      (import ./home/home.nix)
-                    ];
-                  };
-              }
-
-              # Ensure home-manager service restarts on rebuild
-              (
-                { config, ... }:
-                {
-                  systemd.services."home-manager-${user}".restartTriggers = [
-                    config.home-manager.users.${user}.home.activationPackage
-                  ];
-                }
-              )
-            ]
-            ++ extraModules;
-        };
+      wenjiu = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs; };
+        modules = [ ./hosts/wenjiu ];
+      };
+      inherit (wenjiu) pkgs config;
+      inherit (pkgs.stdenv.hostPlatform) system;
     in
     {
-      packages.x86_64-linux = import ./pkgs (import nixpkgs {
-        system = "x86_64-linux";
-        config.allowUnfree = true;
-      });
+      nixosConfigurations = { inherit wenjiu; };
+      packages.${system} = pkgs.localApps;
 
-      # checks 必须按 system 分层，nix flake check 才不会把它当成实例外的输出。
-      checks.x86_64-linux.wenjiu =
-        self.nixosConfigurations.wenjiu.config.system.build.toplevel;
-
-      nixosConfigurations = {
-        wenjiu = mkHost {
-          system = "x86_64-linux";
-          hostPath = ./hosts/wenjiu_laptop;
+      checks.${system} = {
+        wenjiu = config.system.build.toplevel;
+        mihomo = import ./checks/mihomo.nix {
+          inherit pkgs;
+          injectRules = config.systemd.services.mihomo.serviceConfig.ExecStartPre;
         };
       };
     };

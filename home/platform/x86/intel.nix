@@ -1,5 +1,5 @@
 # 用户层：Intel 平台的会话变量与工具。
-# 系统侧对应 platform/x86/intel.nix（GPU 驱动包、32 位驱动），两边要成对出现。
+# 系统侧对应 nixos/hardware/intel.nix（GPU 驱动包、32 位驱动），两边要成对出现。
 { pkgs, ... }:
 {
   home.packages = [

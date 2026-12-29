@@ -1,32 +1,53 @@
-- pull and generate
+# wenjiu 的 NixOS 配置
+
+这台笔记本使用 Niri、Noctalia 和 Nushell。Home Manager 作为 NixOS 模块随系统一起构建、激活。
+
+## 从哪里改
+
+| 目的 | 入口 |
+| --- | --- |
+| 依赖版本、导出的主机、软件包与检查 | `flake.nix`、`flake.lock` |
+| 笔记本启用哪些功能、用户及硬件 | `hosts/wenjiu/default.nix` |
+| Nix、系统权限与引导 | `nixos/main.nix`、`nixos/core/` |
+| 驱动、开发板和调试器 | `nixos/hardware/` |
+| 登录、字体、音频和 Portal | `nixos/desktop/` |
+| 网络服务和游戏 | `nixos/services/` |
+| 用户程序、快捷键、主题 | `home/main.nix`、`home/modules/`、`home/desktop/` |
+| 自维护的软件包与补丁 | `pkgs/` |
+| 临时样例和回归测试 | `checks/` |
+
+主机通过 `imports` 选择功能。Intel 的系统驱动和用户环境变量都由主机选入。`/mnt/data` 使用 `nofail`，挂载成功后才初始化游戏目录。复制到其他机器时，从自己的 `hardware-configuration.nix` 开始，检查引导方式、显卡、数据盘、用户名和服务，再在 `flake.nix` 注册主机。已有安装的两个 `stateVersion` 保留初始值。
+
+## 验证与切换
+
+在仓库根目录运行以下命令。新文件先用 `git add -N <路径>` 让 Git Flake 能读到。
+
 ```nushell
-git pull git@github.com:CodeWenjiu/nixos-config.git
-mkdir hosts/<your_host>
-sudo nixos-generate-config --show-hardware-config | hosts/<your_host>/hardware-configuration.nix
+nix flake check --no-build
+nix flake check
+nixos-rebuild build --no-link --flake .#wenjiu
 ```
 
-- add your own host in flake.nix like `wenjiu`
-    - better mount your data `/mnt/data`
+桌面或登录配置调整后，先确认本地密码可用，保存工作，再临时激活。`test` 会实际切换服务并运行 Home Manager，应用写入的个人文件不会随系统回滚。
 
-- match
 ```nushell
-sudo nixos-rebuild switch --flake .#<your_host>
+sudo nixos-rebuild test --flake .#wenjiu
+sudo nixos-rebuild switch --flake .#wenjiu
 ```
 
-- boot loader
-nixos can not modify boot order
-if you want to use grub which is configuated by this repository
-try
-```nushell
-nix-shell -p efibootmgr --run "efibootmgr -v" # get the NixOS-boot num which direct to grub
-nix-shell -p efibootmgr --run "sudo efibootmgr -o <NixOS-boot num>,<other_boot_sequence>"
+重新登录后检查用户组、TTY 密码登录、开发板烧录和桌面快捷键。指纹管理用 `just fprint-list`、`just fprint right-index-finger`。
+
+## 嵌入式与 FPGA
+
+串口使用 `dialout`。USB 调试器、下载器和部分 HID 探针由 `nixos/hardware/embedded.nix` 按设备 ID 匹配，logind 将访问权授予当前活动的本地会话。无需为烧录加入 `disk` 或授予所有 USB 设备访问权。SSH 和后台任务没有本地会话的动态授权。
+
+接入新硬件时，在运行模式和 Bootloader 模式下分别运行 `lsusb`。例如 `0403:6014` 表示厂商 `0403`、产品 `6014`。已有厂商可以在 `idProduct` 中用 `|` 追加产品 ID，新厂商在 `LABEL="embedded_end"` 前增加一行。
+
+```udev
+ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 ```
 
-- vscode server
-```nushell
-systemctl --user enable auto-fix-vscode-server.service
-systemctl --user start auto-fix-vscode-server.service
-```
+激活后重新插拔设备。用 `lsusb` 确认总线和设备号，再用 `getfacl /dev/bus/usb/001/002` 检查对应节点的权限。使用 `hidraw` 的探针还需要匹配它的 HID 节点，示例见模块中的 CMSIS-DAP 规则。
 
 ## 更新系统和本地软件包
 
@@ -46,7 +67,7 @@ sysup-all          # 先 nix flake update，再 sysup-pkgs
 
 ## 字体
 
-在 `basic/fonts.nix` 统一设置主字体和回退顺序。界面、正文和等宽文本默认都用 [NianMono](https://github.com/Euphrosina/NianMono)。Noto 补充中日韩字符、其他文字、符号、公式、乐谱和彩色表情，Symbols Nerd Font Mono 补终端图标，Jigmo 补生僻汉字。Home Manager 从系统配置读取主字体，Noctalia 继续管理主题和 CSS。网页自带字体、文档内嵌字体和沙箱应用可能有自己的选择。
+在 `nixos/desktop/fonts.nix` 统一设置主字体和回退顺序。界面、正文和等宽文本默认都用 [NianMono](https://github.com/Euphrosina/NianMono)。Noto 补充中日韩字符、其他文字、符号、公式、乐谱和彩色表情，Symbols Nerd Font Mono 补终端图标，Jigmo 补生僻汉字。Home Manager 从系统配置读取主字体，Noctalia 继续管理主题和 CSS。网页自带字体、文档内嵌字体和沙箱应用可能有自己的选择。
 
 切换系统并重新登录后，可用以下命令检查实际匹配结果。
 

@@ -4,9 +4,9 @@
   pkgs,
   ...
 }:
-# clashtui fronts the system-wide mihomo service defined in modules/mihomo.nix.
+# clashtui fronts the system-wide mihomo service defined in nixos/services/mihomo.nix.
 # The service runs as the interactive user so clashtui can write the core
-# config without sudo; modules/mihomo.nix keeps /var/lib/mihomo setgid and
+# config without sudo; nixos/services/mihomo.nix keeps /var/lib/mihomo setgid and
 # group-writable so clashtui's startup permission check stays quiet.
 #
 # clashtui rewrites these files at runtime, so they must stay plain files:

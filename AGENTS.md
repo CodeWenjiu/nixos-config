@@ -4,14 +4,14 @@
 This repository is a flake-based NixOS + Home Manager setup.
 
 - `flake.nix`: entry point, inputs, and `nixosConfigurations`.
-- `configuration.nix`: top-level system imports and global settings.
-- `basic/`: baseline OS setup (boot, desktop, I/O).
-- `modules/`: reusable system modules (for example `mihomo.nix`, `rime.nix`).
-- `platform/`: hardware/platform-specific system wiring.
+- `hosts/<host>/default.nix` selects system modules, users and hardware.
 - `hosts/<host>/hardware-configuration.nix`: host-generated hardware config.
-- `home/`: Home Manager configuration tree.
-- `home/modules/{essential,media,develop}/`: user module groups.
-- `home/desktop/` and `home/style/`: desktop environment and theme layers.
+- `nixos/main.nix` and `nixos/core/` hold shared system settings.
+- `nixos/{hardware,desktop,services}/` contains reusable system modules.
+- `nixos/home-manager.nix` integrates Home Manager with system packages.
+- `home/main.nix` imports personal applications and desktop settings.
+- `home/modules/`, `home/desktop/` and `home/platform/` hold user modules.
+- `pkgs/` holds local packages and patches. `checks/` holds offline flake checks.
 
 Prefer adding new behavior as a small module and importing it from the nearest `main.nix`.
 

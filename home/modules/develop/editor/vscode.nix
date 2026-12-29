@@ -1,10 +1,4 @@
+{ pkgsLazy, ... }:
 {
-  pkgs,
-  ...
-}:{
-    wenjiu.lazyPackages = [ "vscode" ];
-
-    home.packages = with pkgs; [
-      vscode
-    ];
-  }
+  home.packages = [ pkgsLazy.vscode ];
+}

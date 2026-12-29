@@ -1,4 +1,5 @@
 {
+  pkgsLazy,
   pkgs,
   lib,
   ...
@@ -13,8 +14,8 @@ let
     exec ${lib.getExe pkgs.localApps.strata} -- "$@"
   '';
   wechatWithStrata = pkgs.symlinkJoin {
-    inherit (pkgs.wechat) pname version meta;
-    paths = [ pkgs.wechat ];
+    inherit (pkgsLazy.wechat) pname version meta;
+    paths = [ pkgsLazy.wechat ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram "$out/bin/wechat" --prefix PATH : ${lib.makeBinPath [ revealInStrata pkgs.which ]}
@@ -22,14 +23,9 @@ let
   };
 in
 {
-  # wechat: pinned to the lazily-updated nixpkgs pool (main pool's new
-  # versions have flaky download URLs)
-  wenjiu.lazyPackages = [ "wechat" "discord" ];
-
   home.packages = with pkgs; [
     wechatWithStrata
-    discord
-    # telegram-desktop
+    pkgsLazy.discord
     qq
 
     guvcview

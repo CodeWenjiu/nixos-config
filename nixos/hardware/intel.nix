@@ -1,8 +1,3 @@
-# 平台层：vendor 维度。Intel 平台的系统配置，隐含 x86_64（由宿主 import
-# platform/x86/main.nix 保证）。
-#
-# 用户侧的会话变量（LIBVA_DRIVER_NAME / VK_ICD_FILENAMES 等）在
-# home/platform/x86/intel.nix，两边要成对出现。
 { lib, pkgs, ... }:
 {
   # Thunderbolt / USB4 设备授权。

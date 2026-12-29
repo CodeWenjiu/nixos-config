@@ -1,4 +1,5 @@
 {
+  primaryUser,
   config,
   lib,
   pkgs,
@@ -9,13 +10,12 @@
 # rewrite the core config without sudo; TUN and :53 privileges come from
 # systemd capabilities instead of from running as root.
 #
-# Two rules cannot be expressed through clashtui's override file (it replaces
+# Local rules cannot be expressed through clashtui's override file (it replaces
 # top-level keys instead of merging lists), so a small guard re-adds them
 # whenever clashtui regenerates the config: boot time through ExecStartPre and
 # runtime through a path unit watching the file.
 let
-  user = "wenjiu";
-  home = config.users.users.${user}.home;
+  home = config.users.users.${primaryUser}.home;
   stateDir = "/var/lib/mihomo";
   configFile = "${stateDir}/config.yaml";
   # First start reuses whatever clashtui generated during the staging phase,
@@ -27,6 +27,8 @@ let
   curl = "${pkgs.curl}/bin/curl";
 
   ruleList = [
+    # Use the local internet connection for Noctalia's IP lookup and geolocation.
+    "DOMAIN,api.noctalia.dev,DIRECT"
     "DOMAIN-SUFFIX,tailscale.com,DIRECT"
     "DOMAIN-SUFFIX,tailscale.io,DIRECT"
     "IP-CIDR,192.200.0.0/24,DIRECT,no-resolve"
@@ -58,41 +60,51 @@ let
     "2606:b740:49::/48"
   ];
 
-  # Rules are prepended in order; filters and exclusions are appended.
-  rulesLiteral = builtins.toJSON ruleList;
-  fakeIpLiteral = builtins.toJSON fakeIpFilter;
-  routeExcludeLiteral = builtins.toJSON routeExclude;
+  # Compare the managed lists by value so a no-op also preserves YAML formatting.
+  managedLists = "[.rules, .dns.fake-ip-filter, .tun.route-exclude-address] | @json";
 
   injectRules =
     reload:
     pkgs.writeShellScript "mihomo-inject-rules" ''
       set -eu
-      cfg=${configFile}
-      [ -f "$cfg" ] || exit 0
+      cfg="''${1:-${configFile}}"
+      [[ -f "$cfg" && -s "$cfg" ]] || exit 0
 
-      # clashtui rewrites config.yaml with its own umask. Keep it group-writable
-      # so its next startup permission check doesn't ask for sudo.
-      chgrp users "$cfg" 2>/dev/null || true
-      chmod g+w "$cfg" 2>/dev/null || true
+      # Both units run with Group=users. Avoid waking the path unit again
+      # when clashtui's group and write permission are already correct.
+      [[ -G "$cfg" ]] || chgrp "$(id -g)" "$cfg"
+      (( 8#$(stat -c %a "$cfg") & 0020 )) || chmod g+w "$cfg"
 
-      missing_rules=$(${yq} '(${rulesLiteral} - (.rules // [])) | length' "$cfg")
-      missing_filters=$(${yq} '((${fakeIpLiteral}) - (.dns.fake-ip-filter // [])) | length' "$cfg")
-      missing_excludes=$(${yq} '((${routeExcludeLiteral}) - (.tun.route-exclude-address // [])) | length' "$cfg")
+      # Move existing DIRECT entries ahead of MATCH as well as adding missing
+      # ones. Only TUN profiles need exclusions. Empty output means no change.
+      original=$(stat -c '%i:%y' "$cfg")
+      tmp=$(mktemp "$cfg.XXXXXXXX")
+      trap 'rm -f "$tmp"' EXIT
+      ${yq} '
+        select(kind == "map")
+        | (${managedLists}) as $before
+        | ${builtins.toJSON ruleList} as $rules
+        | .rules = ($rules + ((.rules // []) - $rules))
+        | .dns.fake-ip-filter |= ((. // []) + (${builtins.toJSON fakeIpFilter} - (. // [])))
+        | (if (.tun | kind) == "map" then
+             .tun.route-exclude-address |= ((. // []) + (${builtins.toJSON routeExclude} - (. // [])))
+           else . end)
+        | select($before != (${managedLists}))
+      ' "$cfg" > "$tmp"
+      [[ -s "$tmp" ]] || exit 0
+      # If clashtui replaced the profile while yq was reading it, let the
+      # subsequent path event pick up the new version.
+      [[ "$original" == "$(stat -c '%i:%y' "$cfg")" ]] || exit 0
+      chmod --reference="$cfg" "$tmp"
+      mv -fT "$tmp" "$cfg"
 
-      if [ "$missing_rules" != "0" ] || [ "$missing_filters" != "0" ] || [ "$missing_excludes" != "0" ]; then
-        ${yq} -i '
-          .rules = ((${rulesLiteral} - (.rules // [])) + (.rules // []))
-          | .dns.fake-ip-filter = ((.dns.fake-ip-filter // []) + (${fakeIpLiteral} - (.dns.fake-ip-filter // [])))
-          | (if .tun then .tun.route-exclude-address = ((.tun.route-exclude-address // []) + (${routeExcludeLiteral} - (.tun.route-exclude-address // []))) else . end)
-        ' "$cfg"
-        ${lib.optionalString reload ''
-          # Let the running core pick the patched file up. Harmless when it is
-          # not running yet (ExecStartPre path, or a restart in progress).
-          ${curl} -sS -m 10 -X PUT "http://127.0.0.1:9091/configs?force=true" \
+      ${lib.optionalString reload ''
+        if ${pkgs.systemd}/bin/systemctl is-active --quiet mihomo.service; then
+          ${curl} -fsS -m 10 -X PUT "http://127.0.0.1:9091/configs?force=true" \
             -H 'Content-Type: application/json' \
-            -d '{"path":"${configFile}","payload":""}' >/dev/null || true
-        ''}
-      fi
+            -d '{"path":"${configFile}","payload":""}' >/dev/null
+        fi
+      ''}
     '';
 in
 {
@@ -103,7 +115,7 @@ in
     wants = [ "network-online.target" ];
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
-      User = user;
+      User = primaryUser;
       Group = "users";
       StateDirectory = "mihomo";
       # clashtui's startup check expects the core config dir to be setgid and
@@ -137,7 +149,8 @@ in
     description = "Re-add the DIRECT rules clashtui cannot inject";
     serviceConfig = {
       Type = "oneshot";
-      User = user;
+      User = primaryUser;
+      Group = "users";
       ExecStart = injectRules true;
     };
   };
@@ -145,7 +158,8 @@ in
   systemd.paths.mihomo-rules = {
     wantedBy = [ "multi-user.target" ];
     pathConfig = {
-      PathModified = configFile;
+      # Wait for the writer to close the file before inspecting the profile.
+      PathChanged = configFile;
       Unit = "mihomo-rules.service";
     };
   };
@@ -154,12 +168,12 @@ in
   # clashtui repairs this on startup with sudo; do the same here without a
   # password prompt, and keep it repaired after every rebuild.
   system.activationScripts.mihomoSeed = ''
-    install -d -o ${user} -g users -m 2770 ${stateDir}
+    install -d -o ${primaryUser} -g users -m 2770 ${stateDir}
     chgrp -R users ${stateDir}
     chmod -R g+w ${stateDir}
     chmod 2770 ${stateDir}
     if [ ! -e ${configFile} ] && [ -e ${stagingConfig} ]; then
-      install -o ${user} -g users -m 0660 ${stagingConfig} ${configFile}
+      install -o ${primaryUser} -g users -m 0660 ${stagingConfig} ${configFile}
     fi
   '';
 
@@ -167,7 +181,7 @@ in
   # Password prompts would otherwise suspend the TUI mid-operation.
   security.sudo-rs.extraRules = [
     {
-      users = [ user ];
+      users = [ primaryUser ];
       commands = [
         # clashtui probes passwordless sudo with `sudo -n true`. Whitelist the
         # no-op so it skips its password prompt; the systemctl commands below

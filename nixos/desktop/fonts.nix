@@ -26,7 +26,7 @@ in
   fonts = {
     enableDefaultPackages = false;
     packages = [
-      (import ../pkgs pkgs).nianmono
+      pkgs.localApps.nianmono
       pkgs.noto-fonts-cjk-sans
       pkgs.noto-fonts-color-emoji
       pkgs.nerd-fonts.symbols-only

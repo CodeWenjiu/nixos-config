@@ -1,8 +1,11 @@
 {
+  inputs,
   pkgs,
   ...
 }:
 {
+  imports = [ inputs.nix-craftapps.homeManagerModules.default ];
+
   home.packages = with pkgs; [
     # readest
     obsidian
