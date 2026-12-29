@@ -49,6 +49,10 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 
 激活后重新插拔设备。用 `lsusb` 确认总线和设备号，再用 `getfacl /dev/bus/usb/001/002` 检查对应节点的权限。使用 `hidraw` 的探针还需要匹配它的 HID 节点，示例见模块中的 CMSIS-DAP 规则。
 
+## 桌面与编辑器
+
+- Zed 只保留编辑器、字体、主题、终端和 `zed` 别名。取消 `home/modules/develop/editor/main.nix` 中的 `./zeditor.nix` 导入即可移除。已有按键、Agent 权限、对话与归档仍由用户管理。Winc 继续读取 Noctalia 生成的 Zed 格式主题，转换过程不依赖 Zed 可执行文件。
+
 ## 更新系统和本地软件包
 
 系统和 Home Manager 共享 `pkgs`。微信、Discord 和腾讯会议显式使用 `pkgsLazy`。`sysup-core` 更新核心依赖，`sysup-extra` 包含 `nixpkgs-lazy`。缓存和信任密钥集中在 `nixos/core/nix.nix`。Noctalia 保留上游锁定的依赖以使用二进制缓存。
@@ -90,7 +94,7 @@ Winc 和 Zed 并存，不改变默认编辑器。用 `winc .` 打开项目，在
 
 更新 Winc 主程序或补丁后，保存工作并关闭所有 Winc 窗口，再从外部终端运行 `winc .`。内置「重启」会沿用旧的 Nix Store 路径，可能提示新命令不存在。要保留旧窗口并单独验证新版，可用 `winc --new-instance .`。
 
-Winc 0.4.0 的主程序由 Nix 从源码构建。升级到其他版本会自动恢复使用官方二进制，届时需复查以下补丁。
+Winc 0.4.0 的主程序由 Nix 从源码构建。升级到其他版本会恢复使用官方二进制，并清理仍为旧默认值的四个聚焦快捷键。用户自定义绑定保留，届时需复查以下补丁。
 
 - `pkgs/winc-focus.patch` 增加四个聚焦命令。按 `Alt+H` 聚焦文件树，`Alt+J` 聚焦终端，`Alt+K` 回到当前编辑区，`Alt+L` 聚焦 Agent 输入框。面板关闭时自动展开，重复按键不会收起面板。
 - `pkgs/winc-ime.patch` 修复中文输入法组字跨行后对话框仍只有一行的问题。在 Agent 输入框里打字到行尾，再输入拼音并选词，检查输入框能否随文字展开、清空后缩回一行。

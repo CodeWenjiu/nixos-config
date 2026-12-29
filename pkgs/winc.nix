@@ -1,7 +1,8 @@
 { pkgs, lib, source }:
 let
   # Recheck IME wrapping, large image pastes and focus commands on the next release.
-  editor = if source.version == "0.4.0" then "${patched}/bin/winc" else "usr/bin/winc";
+  usePatches = source.version == "0.4.0";
+  editor = if usePatches then "${patched}/bin/winc" else "usr/bin/winc";
   patched = pkgs.rustPlatform.buildRustPackage {
     pname = "winc";
     inherit (source) version;
@@ -32,6 +33,7 @@ in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "winc";
   inherit (source) version src;
+  passthru.supportsFocusCommands = usePatches;
 
   nativeBuildInputs = with pkgs; [ dpkg autoPatchelfHook ];
   buildInputs = [ pkgs.stdenv.cc.cc.lib ];

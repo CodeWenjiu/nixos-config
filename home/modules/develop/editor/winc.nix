@@ -1,9 +1,19 @@
 { config, desktopFont, lib, pkgs, ... }:
 let
+  winc = pkgs.localApps.winc;
+  focusShortcuts = {
+    focusFiles = [ "alt+h" ];
+    focusTerminal = [ "alt+j" ];
+    focusEditor = [ "alt+k" ];
+    focusAgentInput = [ "alt+l" ];
+  };
   settings = pkgs.writeText "winc-settings.json" (
-    builtins.toJSON (import ./winc-settings.nix { inherit desktopFont; })
+    builtins.toJSON (import ./winc-settings.nix {
+      inherit desktopFont;
+      focusShortcuts = lib.optionalAttrs winc.supportsFocusCommands focusShortcuts;
+    })
   );
-  # Like Zed, Winc rewrites its settings. Merge only managed keys, leaving
+  # Winc rewrites its settings. Merge only managed keys, leaving
   # plugin preferences, credentials and other local settings out of the store.
   mergeSettings = pkgs.writeShellApplication {
     name = "winc-merge-settings";
@@ -23,6 +33,12 @@ let
       jq -es --slurpfile managed ${settings} '
         if length == 1 and (.[0] | type) == "object" then .[0] * $managed[0]
         else error("Expected a single Winc configuration object") end
+        ${lib.optionalString (!winc.supportsFocusCommands) ''
+          # Retire only our old defaults when the package drops the focus patch.
+          | reduce (${builtins.toJSON focusShortcuts} | to_entries[]) as $binding (.;
+              if .keyboard.shortcuts[$binding.key] == $binding.value
+              then del(.keyboard.shortcuts[$binding.key]) else . end)
+        ''}
       ' "$file" > "$tmp"
       if ! jq -e --slurpfile merged "$tmp" '. == $merged[0]' "$file" >/dev/null; then
         if [[ ! -e "$file.before-nix" && ! -L "$file.before-nix" ]]; then
@@ -48,7 +64,7 @@ let
   codexAcp = pkgs.writeShellScriptBin "codex-acp" ''
     exec ${acpNotify}/bin/acp-notify ${pkgs.codex-acp}/bin/codex-acp "$@"
   '';
-  # Only Winc's plugin should see the notifying adapter. Zed has its own sounds.
+  # Only Winc's plugin should see the notifying adapter.
   wincAgent = pkgs.localApps.winc-agent.overrideAttrs (old: {
     nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.makeWrapper ];
     postFixup = ''
@@ -62,7 +78,10 @@ in
 {
   imports = [ ./winc-theme.nix ];
 
-  home.packages = [ pkgs.localApps.winc ];
+  home.packages = [
+    winc
+    pkgs.poppler-utils
+  ];
 
   home.activation.wincSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run ${lib.getExe mergeSettings} "${config.xdg.configHome}/winc"

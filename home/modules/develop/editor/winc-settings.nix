@@ -1,6 +1,5 @@
-{ desktopFont }:
+{ desktopFont, focusShortcuts }:
 let
-  zed = builtins.fromJSON (builtins.readFile ./zed-settings.json);
   # Winc cycles panes instead of addressing a spatial neighbour.
   previous = [ "alt+left" "alt+up" "alt+shift+h" "alt+shift+k" ];
   next = [ "alt+right" "alt+down" "alt+shift+l" "alt+shift+j" ];
@@ -16,12 +15,12 @@ in
     font = desktopFont;
     size = 15;
     lineHeight = 1.618;
-    tabWidth = zed.tab_size;
-    insertSpaces = !zed.hard_tabs;
-    cursorBlinking = zed.cursor_blink;
-    indentGuides = zed.indent_guides.enabled;
-    renderWhitespace = zed.show_whitespaces;
-    bracketPairColorization = zed.colorize_brackets;
+    tabWidth = 4;
+    insertSpaces = true;
+    cursorBlinking = false;
+    indentGuides = true;
+    renderWhitespace = "selection";
+    bracketPairColorization = true;
     autoPairBrackets = true;
     autoPairQuotes = true;
     lineNumbers = true;
@@ -29,8 +28,8 @@ in
     minimap = false;
     stickyScroll = false;
     autoSave = "off";
-    openFolderInNewWindow = zed.cli_default_open_behavior == "new_window";
-    openFilesInNewWindow = zed.cli_default_open_behavior == "new_window";
+    openFolderInNewWindow = true;
+    openFilesInNewWindow = true;
   };
   tree = {
     previewOnClick = true;
@@ -64,21 +63,16 @@ in
   terminal = {
     enabled = true;
     position = "bottom";
-    shell = zed.terminal.shell.program;
+    shell = "nu";
     font = desktopFont;
     size = 15;
     lineHeight = 1.3;
-    copyOnSelect = zed.terminal.copy_on_select;
+    copyOnSelect = true;
     applicationPriority = false;
   };
 
   keyboard.keymap = "vscode";
-  keyboard.shortcuts = {
-    focusFiles = [ "alt+h" ];
-    focusTerminal = [ "alt+j" ];
-    focusEditor = [ "alt+k" ];
-    focusAgentInput = [ "alt+l" ];
-
+  keyboard.shortcuts = focusShortcuts // {
     previousPane = previous;
     nextPane = next;
     previousTerminalPane = previous;
@@ -99,7 +93,7 @@ in
     "page:winc.agent.agent" = [ "ctrl+shift+/" "ctrl+alt+b" ];
     "main:winc.agent.add-selection" = [ "ctrl+shift+." "ctrl+alt+i" ];
 
-    # Zed changes the editor font, not the scale of the entire window.
+    # Ctrl +/- changes editor text size. Reserve keypad +/- for window zoom.
     zoomIn = [ "ctrl+numpad_add" ];
     zoomOut = [ "ctrl+numpad_subtract" ];
     increaseFontSize = [ "ctrl+=" "ctrl+shift+=" ];
