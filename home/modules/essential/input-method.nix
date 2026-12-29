@@ -1,14 +1,15 @@
 # Fcitx5 输入法框架（用户级）：引擎、Rime 与主题。
 # WowType 的 addon 由下面加进同一个 addons 列表。
 {
+  lib,
   pkgs,
   inputs,
   ...
 }:
 let
-  # XWayland / SDL / 其它应用靠这些变量找 fcitx（XIM、Qt、GTK immodule）。
+  # 不设 GTK_IM_MODULE，让 GTK 在 Wayland 下使用原生输入协议。
+  # waylandFrontend 会为 XWayland 下的 GTK 应用写入 gtk-im-module。
   imVariables = {
-    GTK_IM_MODULE = "fcitx";
     QT_IM_MODULE = "fcitx";
     XMODIFIERS = "@im=fcitx";
     SDL_IM_MODULE = "fcitx";
@@ -43,6 +44,9 @@ in
       sessionVariables = imVariables;
     };
   };
+
+  # GTK 4 会优先读取 Home Manager 写入的 fcitx，在这里明确指定 Wayland 优先。
+  gtk.gtk4.extraConfig.gtk-im-module = lib.mkForce "wayland:fcitx";
 
   # addons 只把 addon 本身放进 fcitx5 的目录树；`wowtype-config`（设置界面）、
   # `wowtype-check`、`wowtype-show` 得另外上 PATH。

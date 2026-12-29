@@ -9,6 +9,9 @@
   # services.xserver.enable = true;
   programs.xwayland.enable = true;
 
+  # Let clients drawing their own candidate panels find Fcitx5 themes in the user profile.
+  environment.pathsToLink = [ "/share/fcitx5/themes" ];
+
   # Enable the waylane Desktop Environment.
   services.displayManager.gdm.enable = false;
   services.desktopManager.gnome.enable = false;
