@@ -18,7 +18,7 @@
 
   programs.niri = {
     enable = true;
-    # Keep FileManager1 with Strata and use GTK for portal file dialogs.
+    # Strata handles both FileManager1 and portal file dialogs.
     useNautilus = false;
     # Track niri's git main via the epireyn flake (see flake.nix).
     # This package also provides the session entry + niri.service for login.
@@ -79,6 +79,10 @@
       niri = {
         default = lib.mkForce [
           "wlr"
+          "gtk"
+        ];
+        "org.freedesktop.impl.portal.FileChooser" = lib.mkForce [
+          "strata"
           "gtk"
         ];
         # niri's primary screencast path is xdg-desktop-portal-gnome: niri

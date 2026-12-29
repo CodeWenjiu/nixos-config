@@ -22,6 +22,7 @@ in
     profiles.default = {
       settings = fontPrefs // {
         "font.name-list.serif.x-math" = lib.concatStringsSep ", " aliases.math.prefer;
+        "widget.use-xdg-desktop-portal.file-picker" = 1;
         "browser.startup.homepage" = "https://www.google.com";
         "browser.search.defaultenginename" = "Google";
       };

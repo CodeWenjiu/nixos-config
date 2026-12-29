@@ -55,6 +55,10 @@ pkgs.stdenvNoCC.mkDerivation {
       --replace-fail 'Exec=strata' "Exec=$out/bin/strata"
     substituteInPlace "$out/share/dbus-1/services/org.freedesktop.FileManager1.service" \
       --replace-fail /usr/bin/strata "$out/bin/strata"
+    install -Dm644 portal/strata.portal -t "$out/share/xdg-desktop-portal/portals"
+    substitute portal/org.freedesktop.impl.portal.desktop.strata.service.in \
+      "$out/share/dbus-1/services/org.freedesktop.impl.portal.desktop.strata.service" \
+      --replace-fail @STRATA_EXECUTABLE@ "$out/bin/strata"
     install -Dm644 LICENSE THIRD_PARTY_LICENSES.md UnRAR.txt -t "$out/share/licenses/strata"
     runHook postInstall
   '';
