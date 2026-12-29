@@ -76,8 +76,6 @@ let
   pluginDir = "${config.xdg.configHome}/winc/plugins/winc.agent";
 in
 {
-  imports = [ ./winc-theme.nix ];
-
   home.packages = [
     winc
     pkgs.poppler-utils

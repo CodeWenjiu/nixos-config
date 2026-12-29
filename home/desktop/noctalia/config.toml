@@ -288,7 +288,6 @@ wallpaper_scheme = "soft"
         "neovim",
         "obsidian",
         "vscode",
-        "zed",
         "lazygit",
         "steam",
         "obs",
@@ -298,6 +297,10 @@ wallpaper_scheme = "soft"
     [theme.templates.user.strata]
     input_path = "$XDG_CONFIG_HOME/noctalia/templates/strata.toml"
     output_path = "$XDG_CONFIG_HOME/strata/themes/noctalia.toml"
+
+    [theme.templates.user.winc]
+    input_path = "$XDG_CONFIG_HOME/noctalia/templates/winc.json"
+    output_path = "$XDG_CONFIG_HOME/winc/themes/noctalia-dark.json"
 
 [wallpaper]
 directory = "/mnt/data/wallpapers/static"

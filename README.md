@@ -55,7 +55,7 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 
 - `home/desktop/niri/config.kdl` 管理快捷键。单按 Mod 切换 Noctalia 控制中心。
 - `home/desktop/noctalia/config.toml` 提供默认值。激活时，Home Manager 从 GUI 覆盖文件中移除 `bar.main` 的 `start`、`end`、`layer`、`font_family` 和 `shell.font_family`，并清理旧版两个未配置的插件占位。首次改动前备份到同目录的 `settings.toml.before-nix`。其余 GUI 设置保留。用 `noctalia config export --credentials omit` 查看合并结果。
-- Zed 只保留编辑器、字体、主题、终端和 `zed` 别名。取消 `home/modules/develop/editor/main.nix` 中的 `./zeditor.nix` 导入即可移除。已有按键、Agent 权限、对话与归档仍由用户管理。Winc 继续读取 Noctalia 生成的 Zed 格式主题，转换过程不依赖 Zed 可执行文件。
+- Noctalia 从 `home/desktop/noctalia/strata.toml` 和 `winc.json` 直接生成 Strata 和 Winc 的主题。激活时会从已有的 GUI 模板列表移除旧的 `zed` 项，保留其他选择。
 
 ## 更新系统和本地软件包
 
@@ -93,12 +93,12 @@ ghostty +show-face --string="Aa中文𠮷𠀀한󰏖🚀𝑥𝄞"
 
 ## Winc 与 Agent
 
-Winc 和 Zed 并存，不改变默认编辑器。用 `winc .` 打开项目，在「设置 → 插件」中启用「智能体」并按需授权。Home Manager 不预选智能体、模型或角色，不写入会话状态。已有对话切换智能体会打开新标签，不会自动转移上下文。
+用 `winc .` 打开项目，在「设置 → 插件」中启用「智能体」并按需授权。Home Manager 不预选智能体、模型或角色，不写入会话状态。已有对话切换智能体会打开新标签，不会自动转移上下文。
 
 - Codex：在智能体列表选择「自定义…」，命令填 `codex-acp`，参数留空，点击「保存并连接」。Nix 提供的适配器复用本机的 `codex`。内置 Codex 条目只检查 Winc 的 npm 缓存，即使已通过 Nix 安装也可能显示「未安装」，无需点击安装。
 - Google Antigravity 和 OpenCode：可在智能体列表中选择，或用「自定义」运行本机的 `agy acp` 或 `opencode acp`（命令与参数分开填）。
 
-受管插件在本机用自定义命令 `codex-acp` 时，等待授权会播放短促的 `message.oga`，一轮正常结束会播放 `end-turn.wav`，取消时静音。`home/modules/develop/editor/winc.nix` 在构建时为 `message-new-instant.oga` 增益 `+4 dB`，并在开头加上 300 毫秒静音，给蓝牙耳机留出唤醒时间。应用配置后重启 Winc，原有命令和参数无需更改。其他本机 ACP 智能体也可以用插件专用命令 `acp-notify`，例如 OpenCode 的参数分两行填 `opencode` 和 `acp`。提示音来自 FreeDesktop 音效主题，由 PipeWire 播放，不影响 Zed 和终端。
+受管插件在本机用自定义命令 `codex-acp` 时，等待授权会播放短促的 `message.oga`，一轮正常结束会播放 `end-turn.wav`，取消时静音。`home/modules/develop/editor/winc.nix` 在构建时为 `message-new-instant.oga` 增益 `+4 dB`，并在开头加上 300 毫秒静音，给蓝牙耳机留出唤醒时间。应用配置后重启 Winc，原有命令和参数无需更改。其他本机 ACP 智能体也可以用插件专用命令 `acp-notify`，例如 OpenCode 的参数分两行填 `opencode` 和 `acp`。提示音来自 FreeDesktop 音效主题，由 PipeWire 播放，不影响终端。
 
 `sysup-pkgs winc` 一起更新编辑器、官方 Agent 插件及其 Linux 二进制。Winc 不扫描软链接插件，Home Manager 激活时会同步 `~/.config/winc/plugins/winc.agent/` 中带 `.nix-managed` 标记的安装；不会接管手动安装的同名目录。请用上述命令更新受管插件，而不是在编辑器中重装。
 
@@ -112,7 +112,7 @@ Winc 0.4.0 的主程序由 Nix 从源码构建。升级到其他版本会恢复�
 
 粘贴时，原图最多 4000 万像素。从文件管理器复制 PNG 或 JPEG 时，每个文件还需在 32 MiB 以内。处理后的每张附件最多 1600 万像素、300 万字节。拖放和回形针选图仍使用插件原有的限制。
 
-`home/modules/develop/editor/winc-settings.nix` 在 Winc 的 VS Code 键位方案上适配 Zed。激活时合并到可写的 `~/.config/winc/config.json`，声明的键优先，其他设置保留。首次改写已有配置前备份为 `config.json.before-nix`。`winc-theme.path` 监听 Noctalia 生成的 Zed 主题，转换为 Winc 的 `noctalia-dark.json`。
+`home/modules/develop/editor/winc-settings.nix` 在 Winc 的 VS Code 键位方案上自定义快捷键。激活时合并到可写的 `~/.config/winc/config.json`，声明的键优先，其他设置保留。首次改写已有配置前备份为 `config.json.before-nix`。Noctalia 将深色主题写入 `~/.config/winc/themes/noctalia-dark.json`。
 
 - `Alt+方向键` 或 `Alt+Shift+H/J/K/L`：Winc 0.4 只支持循环切换分屏，左/上为上一屏，右/下为下一屏。编辑区与终端各自循环。`Ctrl+K` 后按 `→` 或 `↓` 创建分屏，改按 `Alt+↑/↓` 移动代码行。
 - `Ctrl+V`：在终端粘贴。`Ctrl+Shift+L`：清空终端。

@@ -25,8 +25,9 @@
   # mpv-hook.lua: auto-sync video wallpaper colors to noctalia theme
   xdg.configFile."mpv/scripts/mpv-hook.lua".source = ./mpv-hook.lua;
 
-  # Only the template is read-only; Noctalia writes the live theme for Strata.
+  # Noctalia renders writable themes from the read-only templates.
   xdg.configFile."noctalia/templates/strata.toml".source = ./strata.toml;
+  xdg.configFile."noctalia/templates/winc.json".source = ./winc.json;
 
   # Noctalia plugin source for the mihomo status widget. A path source keeps
   # the plugin Nix-managed and read-only for Noctalia.

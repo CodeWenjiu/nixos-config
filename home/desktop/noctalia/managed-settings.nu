@@ -5,6 +5,11 @@ def main [file: string] {
     let raw = (open --raw $file)
     let state = ($raw | from toml)
     mut kept = ($state | reject -o bar.main.font_family bar.main.start bar.main.end bar.main.layer shell.font_family)
+    # Drop only retired app templates from the GUI overrides.
+    let community = ($state.theme?.templates?.community_ids? | default [])
+    if "zed" in $community {
+        $kept = ($kept | update theme.templates.community_ids ($community | where $it != "zed"))
+    }
     # Retire only the two unconfigured plugin placeholders from the old export.
     if $state.widget?.cat? == {type: "noctalia/bongocat:cat"} {
         $kept = ($kept | reject widget.cat)
