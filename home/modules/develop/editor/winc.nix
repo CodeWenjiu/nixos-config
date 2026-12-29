@@ -32,13 +32,14 @@ let
       fi
     '';
   };
-  # Boost only the quiet end-of-turn chime at build time. Keep pw-play at unity.
+  # Keep the lead-in in the same stream so idle Bluetooth sinks wake before the chime.
   sounds = pkgs.runCommandLocal "winc-notification-sounds" { } ''
     theme=${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo
     mkdir -p "$out"
     ln -s "$theme/message.oga" "$out/message.oga"
     ${pkgs.ffmpeg-headless}/bin/ffmpeg -nostdin -loglevel error \
-      -i "$theme/message-new-instant.oga" -af volume=4dB -c:a pcm_s24le "$out/end-turn.wav"
+      -i "$theme/message-new-instant.oga" -af 'volume=4dB,adelay=300:all=1' \
+      -c:a pcm_s24le "$out/end-turn.wav"
   '';
   acpNotify = pkgs.writeShellScriptBin "acp-notify" ''
     exec ${pkgs.nushell}/bin/nu --no-config-file ${./winc-acp.nu} \

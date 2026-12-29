@@ -63,7 +63,7 @@ Winc 和 Zed 并存，不改变默认编辑器。用 `winc .` 打开项目，在
 - Codex：在智能体列表选择「自定义…」，命令填 `codex-acp`，参数留空，点击「保存并连接」。Nix 提供的适配器复用本机的 `codex`。内置 Codex 条目只检查 Winc 的 npm 缓存，即使已通过 Nix 安装也可能显示「未安装」，无需点击安装。
 - Google Antigravity 和 OpenCode：可在智能体列表中选择，或用「自定义」运行本机的 `agy acp` 或 `opencode acp`（命令与参数分开填）。
 
-受管插件在本机用自定义命令 `codex-acp` 时，等待授权会播放短促的 `message.oga`，一轮正常结束会播放 `message-new-instant.oga` 的增益版，取消时静音。结束音的增益在 `home/modules/develop/editor/winc.nix` 中设为 `+4 dB`，构建时生成 `end-turn.wav`。应用配置后重启 Winc，原有命令和参数无需更改。其他本机 ACP 智能体也可以用插件专用命令 `acp-notify`，例如 OpenCode 的参数分两行填 `opencode` 和 `acp`。提示音来自 FreeDesktop 音效主题，由 PipeWire 播放，不影响 Zed 和终端。
+受管插件在本机用自定义命令 `codex-acp` 时，等待授权会播放短促的 `message.oga`，一轮正常结束会播放 `end-turn.wav`，取消时静音。`home/modules/develop/editor/winc.nix` 在构建时为 `message-new-instant.oga` 增益 `+4 dB`，并在开头加上 300 毫秒静音，给蓝牙耳机留出唤醒时间。应用配置后重启 Winc，原有命令和参数无需更改。其他本机 ACP 智能体也可以用插件专用命令 `acp-notify`，例如 OpenCode 的参数分两行填 `opencode` 和 `acp`。提示音来自 FreeDesktop 音效主题，由 PipeWire 播放，不影响 Zed 和终端。
 
 `sysup-pkgs winc` 一起更新编辑器、官方 Agent 插件及其 Linux 二进制。Winc 不扫描软链接插件，Home Manager 激活时会同步 `~/.config/winc/plugins/winc.agent/` 中带 `.nix-managed` 标记的安装；不会接管手动安装的同名目录。请用上述命令更新受管插件，而不是在编辑器中重装。
 
