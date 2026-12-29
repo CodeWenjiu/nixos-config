@@ -11,7 +11,7 @@
     ./doc.nix
     ./mime.nix
     ./email.nix
-    ./vedio.nix
+    ./video.nix
     ./obs.nix
     ./niri-zoom.nix
     ./rigili.nix

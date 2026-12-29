@@ -53,12 +53,6 @@
         "application/wps-office.xlsx" = "ai.storyteller.gridcraft.desktop";
         "application/wps-office.xltx" = "ai.storyteller.gridcraft.desktop";
 
-        # ── 原有 scheme handler ────────────────────────────────────
-        "x-scheme-handler/clash" = "clash-verge.desktop";
-        "x-scheme-handler/clash-verge" = "clash-verge.desktop";
-        "x-scheme-handler/bilipc" = "bilibili.desktop";
-        "x-scheme-handler/tg" = "org.telegram.desktop.desktop";
-        "x-scheme-handler/tonsite" = "org.telegram.desktop.desktop";
       }
       // lib.genAttrs [
         # WPS 专用格式：仍用 WPS 统一启动器兜底

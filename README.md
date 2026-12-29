@@ -51,7 +51,7 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 
 ## 更新系统和本地软件包
 
-在仓库根目录运行：
+系统和 Home Manager 共享 `pkgs`。微信、Discord 和腾讯会议显式使用 `pkgsLazy`。`sysup-core` 更新核心依赖，`sysup-extra` 包含 `nixpkgs-lazy`。缓存和信任密钥集中在 `nixos/core/nix.nix`。Noctalia 保留上游锁定的依赖以使用二进制缓存。
 
 ```nushell
 sysup-pkgs strata  # 单独更新；也支持 cloudy、winc、horizon-launcher、zener、niri-zoom、nianmono
