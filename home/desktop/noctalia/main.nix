@@ -12,7 +12,6 @@
   ];
 
   home.packages = with pkgs; [
-    gpu-screen-recorder
     mpvpaper
     wf-recorder
 

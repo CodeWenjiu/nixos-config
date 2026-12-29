@@ -3,10 +3,7 @@
   ...
 }:
 {
-  home.packages = with pkgs; [
-    wev
-    tailscale
-  ];
+  home.packages = [ pkgs.wev ];
 
   programs.nushell.shellAliases = {
     sys_keyscan = "wev";

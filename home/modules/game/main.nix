@@ -3,10 +3,8 @@
 # （nixos/services/gaming.nix），这里只放用户 profile 能承担的部分。
 { pkgs, config, ... }:
 {
-  # gamemoderun 由 programs.gamemode 通过 systemPackages 提供，不用重复装。
+  # NixOS 的 Steam 和 GameMode 模块提供 gamescope、steam-run 和 gamemoderun。
   home.packages = with pkgs; [
-    gamescope
-    steam-run
     protontricks
     lutris
     mangohud

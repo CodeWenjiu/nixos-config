@@ -17,8 +17,5 @@
     ./horizon-launcher.nix
   ];
 
-  home.packages = with pkgs; [
-    ffmpeg
-    avahi
-  ];
+  home.packages = [ pkgs.ffmpeg ];
 }

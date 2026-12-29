@@ -5,7 +5,7 @@
 # - arp-scan 需要 raw socket，`programs.arp-scan` 生成的是 /run/wrappers 下带
 #   cap_net_raw 的 setcap 包装器，setcap 必须 root；
 # - avahi 是系统服务，且 nssmdns4 会改 /etc/nsswitch.conf（系统文件）。
-# 用户侧的 `avahi-browse` 放在 home/modules/media/main.nix。
+# services.avahi 同时提供 avahi-browse。
 { ... }:
 {
   programs.arp-scan.enable = true;

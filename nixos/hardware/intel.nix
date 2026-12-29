@@ -19,8 +19,4 @@
       libvdpau-va-gl
     ]
   );
-
-  environment.systemPackages = with pkgs; [
-    bolt
-  ];
 }
