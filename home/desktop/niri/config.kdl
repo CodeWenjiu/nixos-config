@@ -35,6 +35,12 @@ window-rule {
   open-floating true
 }
 
+// Bring Firefox forward when a link opener omits the input serial.
+window-rule {
+  match app-id="^firefox$"
+  on-xdg-activate "focus"
+}
+
 // Open mpv in fullscreen by default.
 window-rule {
   match app-id="^mpv$"
