@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "endfield-remote": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798591274,
+        "narHash": "sha256-PfmlW4rVW2xaip6+9tAzjWeCHkWRxYE6ym0TvgY1/OI=",
+        "owner": "CodeWenjiu",
+        "repo": "endfield_remote",
+        "rev": "cfcf7ae29709867be040567aa2eb6ed8f55792fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "CodeWenjiu",
+        "repo": "endfield_remote",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": "nixpkgs-lib"
@@ -268,6 +288,7 @@
     },
     "root": {
       "inputs": {
+        "endfield-remote": "endfield-remote",
         "home-manager": "home-manager",
         "minegrub-theme": "minegrub-theme",
         "niri": "niri",

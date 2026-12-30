@@ -62,6 +62,8 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 
 ## 更新系统和本地软件包
 
+Endfield Remote（云终末地）由 Home Manager 安装，使用项目自带的 flake。运行 `endfield-remote` 启动，`endfield-remote --diagnose` 打开离线输入检测。推送新版本后，用 `nix flake update endfield-remote` 单独更新，或随 `sysup-extra` 一起更新。
+
 系统和 Home Manager 共享 `pkgs`。微信、Discord 和腾讯会议显式使用 `pkgsLazy`。`sysup-core` 更新核心依赖，`sysup-extra` 包含 `nixpkgs-lazy`。缓存和信任密钥集中在 `nixos/core/nix.nix`。Noctalia 保留上游锁定的依赖以使用二进制缓存。
 
 ```nushell

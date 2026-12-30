@@ -75,7 +75,7 @@
         }
 
         def sysup-extra [] {
-          update-flake-inputs [nixpkgs-lazy minegrub-theme rscode vscode-server]
+          update-flake-inputs [nixpkgs-lazy minegrub-theme endfield-remote rscode vscode-server]
         }
 
         def sysup-pkgs [package?: string] {

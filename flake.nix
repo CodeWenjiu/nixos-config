@@ -39,6 +39,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    endfield-remote = {
+      url = "github:CodeWenjiu/endfield_remote";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # boot
     minegrub-theme.url = "github:Lxtharia/minegrub-theme";
 
