@@ -58,7 +58,7 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 - RSCode 使用上游预编译包，运行 `rscode .` 打开当前目录。`sysup-extra` 会更新它，也可以单独运行 `nix flake update rscode`。主机上的 `vscode-server` 仅为 Remote-SSH 连接提供兼容支持。
 - `home/modules/develop/editor/rscode/` 复用 Winc 的编辑器、终端和快捷键设置。用 `Alt+H/J/K` 聚焦文件树、终端和当前编辑器，`Alt+方向键` 切换分栏，`Alt+Shift+F` 手动格式化。RSCode 没有 Winc 的 Agent 面板，因此保留 `Alt+L` 给其他用途。
 - Home Manager 激活时合并 `~/.rscode/User/{settings,keybindings}.json` 和 `~/.rscode/argv.json`，首次改写已有文件前保留 `.before-nix`。受管设置以 Nix 为准，个人快捷键排在最后。缺少的扩展从本地 VSIX 安装，已有版本交给 RSCode 更新。激活时还会为当前简体中文包补齐 `languagepacks.json` 索引，供首次启动读取。
-- `home/desktop/niri/config.kdl` 管理快捷键。单按 Mod 切换 Noctalia 控制中心。
+- `home/desktop/niri/config.kdl` 管理快捷键。单独按下左右任一 Mod 键并在 250 毫秒内松开时，keyd 发出 `F19`，由 Niri 切换 Noctalia 控制中心。按住满 250 毫秒或使用组合键时不触发。可在 `nixos/desktop/niri.nix` 调整 `overload_tap_timeout`。
 - `home/desktop/noctalia/config.toml` 提供默认值。激活时，Home Manager 从 GUI 覆盖文件中移除 `bar.main` 的 `start`、`end`、`layer`、`font_family` 和 `shell.font_family`，并清理旧版两个未配置的插件占位。首次改动前备份到同目录的 `settings.toml.before-nix`。其余 GUI 设置保留。用 `noctalia config export --credentials omit` 查看合并结果。
 - Noctalia 从 `home/desktop/noctalia/strata.toml` 和 `winc.json` 生成 Strata 和 Winc 的主题。RSCode 通过 `rscode/theme.nu` 复用 Winc 的配色。激活时会从已有的 GUI 模板列表移除旧的 `zed`、`vscode` 和 `cava` 项，保留其他选择。
 

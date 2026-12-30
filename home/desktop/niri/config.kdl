@@ -126,9 +126,8 @@ binds {
   Mod+F { spawn "strata"; }
   Mod+N { spawn "obsidian"; }
 
-  Mod {
-    release { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
-  }
+  // keyd emits F19 only on a short Super tap (nixos/desktop/niri.nix).
+  F19 repeat=false { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
   Mod+A { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
   Mod+W { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
   Mod+Shift+W { spawn "noctalia" "msg" "panel-toggle" "noctalia/mpvpaper:picker"; }
