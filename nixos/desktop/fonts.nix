@@ -21,8 +21,7 @@ let
   '';
 in
 {
-  # Craft scans /usr/share/fonts (linked by nix-craftapps). SDDM and kmscon
-  # also need these fonts before the user's Home Manager profile is available.
+  # SDDM and kmscon need fonts before the Home Manager profile is available.
   fonts = {
     enableDefaultPackages = false;
     packages = [

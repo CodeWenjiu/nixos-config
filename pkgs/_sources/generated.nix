@@ -33,10 +33,10 @@
   };
   horizon-launcher = {
     pname = "horizon-launcher";
-    version = "0.2.109";
+    version = "0.2.163";
     src = fetchurl {
-      url = "https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.109/horizon-launcher-linux-x86_64.AppImage";
-      sha256 = "sha256-tDVyl/C3IZK5pS+VvYPFgPShxr8adqRSIPEccx84JWU=";
+      url = "https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.163/horizon-launcher-linux-x86_64.AppImage";
+      sha256 = "sha256-4f/0z81qhJmXQZXit4Al61TQKHwd66dSKBYrZdfgilg=";
     };
   };
   nianmono = {
@@ -96,10 +96,10 @@
   };
   strata = {
     pname = "strata";
-    version = "1.4.0";
+    version = "1.5.1";
     src = fetchurl {
-      url = "https://github.com/lgse/strata/releases/download/v1.4.0/strata-1.4.0-x86_64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-OQrKYsm3iwLgoATaQUMVTIAvfAYipHeQBMYP2WnNLqI=";
+      url = "https://github.com/lgse/strata/releases/download/v1.5.1/strata-1.5.1-x86_64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-ePuldB68bDBPUYmGx/YBGze9Vwgf6NoDCJv9IcYzOwE=";
     };
   };
   vi-tabs = {
@@ -120,34 +120,34 @@
   };
   winc-agent = {
     pname = "winc-agent";
-    version = "1.1.1";
+    version = "1.1.5";
     src = fetchurl {
-      url = "https://github.com/DEEIX-AI/winc-plugins/releases/download/native-v1.1.1/agent-linux-x64.zip";
-      sha256 = "sha256-j6iMS6UkCy2yumZSuzyPnmFVhxlztMJspzQGVAxDBCU=";
+      url = "https://github.com/DEEIX-AI/winc-plugins/releases/download/native-v1.1.5/agent-linux-x64.zip";
+      sha256 = "sha256-/Jr0K3i81OQKlurtWQj8YsmdVJSy0a8tpe/bQDIpCJI=";
     };
   };
   winc-plugins = {
     pname = "winc-plugins";
-    version = "1.1.1";
+    version = "1.1.5";
     src = fetchurl {
-      url = "https://github.com/DEEIX-AI/winc-plugins/archive/refs/tags/native-v1.1.1.tar.gz";
-      sha256 = "sha256-Aj+XUX+xROOIeIzrrwTPmBZ3nUinwFoYMhcxEhn/DnE=";
+      url = "https://github.com/DEEIX-AI/winc-plugins/archive/refs/tags/native-v1.1.5.tar.gz";
+      sha256 = "sha256-arvFqeElBTBvWo6elT7V/OGs745BfMVP4hu/TwP1KHY=";
     };
   };
   zener = {
     pname = "zener";
-    version = "0.4.114";
+    version = "0.4.122";
     src = fetchurl {
-      url = "https://github.com/diodeinc/pcb/releases/download/v0.4.114/pcbc-x86_64-unknown-linux-musl.zst";
-      sha256 = "sha256-HGSM7V8jEy0HdYqo+UNlV/GUVCdCy1bmc9q8Lo0rYgI=";
+      url = "https://github.com/diodeinc/pcb/releases/download/v0.4.122/pcbc-x86_64-unknown-linux-musl.zst";
+      sha256 = "sha256-On4/HcE2DE38GBdhAEvs65GUKz4VrcuIIj6egEie6fY=";
     };
   };
   zener-stdlib = {
     pname = "zener-stdlib";
-    version = "0.4.114";
+    version = "0.4.122";
     src = fetchurl {
-      url = "https://github.com/diodeinc/pcb/releases/download/v0.4.114/stdlib.tar.zst";
-      sha256 = "sha256-izKYfuF5OJF4yo5eY+jHIV5/DjkPOBNTuqN76KuGig8=";
+      url = "https://github.com/diodeinc/pcb/releases/download/v0.4.122/stdlib.tar.zst";
+      sha256 = "sha256-ipePB5+CIuvTSRVTTGuSqhGoLonQeChwERO3rJ7u3Mk=";
     };
   };
 }

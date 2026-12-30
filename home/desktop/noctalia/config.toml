@@ -180,10 +180,6 @@ widget_order = [ "lockscreen-login-box@eDP-1" ]
 enabled = true
 force = true
 
-[notification]
-enable_daemon = true
-layer = "overlay"
-
 [notification.filter.winc-completion]
 match = "winc.acp.completed"
 # Winc 的 ACP 适配器已播放完成提示音，避免重复响铃。
@@ -237,6 +233,8 @@ app_icon_color = "primary"
 avatar_path = "/mnt/data/AvatarImage/avatar.png"
 clipboard_enabled = true
 clipboard_history_max_entries = 100
+# Give launched applications their own lifetime across shell restarts.
+launch_apps_as_systemd_services = true
 niri_overview_type_to_launch_enabled = true
 polkit_agent = true
 settings_show_advanced = true
@@ -245,6 +243,9 @@ telemetry_enabled = false
 
     [shell.animation]
     speed = 1.0
+
+    [shell.launcher]
+    layout = "startmenu"
 
     [shell.panel]
     clipboard_placement = "attached"

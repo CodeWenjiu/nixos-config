@@ -28,7 +28,7 @@ nix flake check
 nixos-rebuild build --no-link --flake .#wenjiu
 ```
 
-`nix flake check` 会构建系统，并离线检查邮件配置、Mihomo 规则注入、Noctalia 设置迁移和 Winc 通知。单独检查可运行 `nix build --no-link .#checks.x86_64-linux.mail`，或将末尾的 `mail` 换为 `mihomo`、`noctalia-settings`、`winc-notifications`。
+`nix flake check` 会构建系统，并离线检查更新分组、Firefox 键位、邮件配置、Mihomo 规则、Noctalia 设置迁移、Winc 插件授权和通知。单独检查可运行 `nix build --no-link .#checks.x86_64-linux.firefox-keys`，或将末尾的 `firefox-keys` 换成 `sysup`、`mail`、`mihomo`、`noctalia-settings`、`winc-agent`、`winc-notifications`。
 
 桌面或登录配置调整后，先确认本地密码可用，保存工作，再临时激活。`test` 会实际切换服务并运行 Home Manager，应用写入的个人文件不会随系统回滚。
 
@@ -55,12 +55,14 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 
 - Wayland 下从应用菜单或终端运行 `qq` 时，[qq-wayland-clipboard](https://github.com/w568w/qq-wayland-clipboard) 随 QQ 启停。QQ 窗口仍使用原生 Wayland，独立的 Xvfb 接收 QQ 通过 X11 复制的内容，桥接程序会将误标为 PNG 的图片转成真正的 PNG。首次应用后从托盘完全退出 QQ 再打开。微信继续使用 `wechat-clipboard` 服务。
 - 微信的聊天视频由内置 VLC 播放，启动器让它优先加载配套的 FFmpeg。QQ 在 Wayland 下使用 [linuxqq-wayland-fix](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix) 的视频处理部分。打开「视频播放器」时，普通 H.264 仍在 QQ 里播放，已下载的 HEVC 等不兼容视频交给 mpv。没有本地文件的在线预览仍由 QQ 处理。排查时可以先从托盘退出 QQ，再用 `with-env { QQ_WAYLAND_FIX_VIDEO_PLAYER: "qq" } { qq }` 暂时关闭分流。
-- Firefox 用 `Alt+Shift+L` 聚焦地址栏并全选网址，替换 `Alt+D`，保留 `Ctrl+L`。通过 [vi-tabs](https://addons.mozilla.org/firefox/addon/vi-tabs/) 用 `Alt+Shift+J/K` 切换到下一个或上一个标签页，首尾循环。扩展还提供 `Alt+G` 跳到末页、`Alt+Shift+G` 跳到首页、`Alt+Shift+1–9` 移动标签页。
-- 首次应用或更改键位时先退出 Firefox，再重建系统。Home Manager 将上述三个快捷键合并到 `customKeys.json` 和 `extension-settings.json`，首次改写已有文件前在同目录备份为 `*.before-nix`。
+- Firefox 用 `Alt+Shift+L` 聚焦地址栏并全选网址，替换 `Alt+D`，保留 `Ctrl+L`。`Alt+Shift+C` 复制当前页网址，`Alt+Shift+U` 恢复当前窗口最近关闭的标签，`Ctrl+Shift+T` 仍按全局顺序恢复。通过 [vi-tabs](https://addons.mozilla.org/firefox/addon/vi-tabs/) 用 `Alt+Shift+J/K` 循环切换至下一个或上一个标签页。扩展还提供 `Alt+G` 跳到末页、`Alt+Shift+G` 跳到首页、`Alt+Shift+1–9` 移动标签页。
+- 更改键位后，先完全退出 Firefox，再重建系统。Home Manager 将快捷键合并到 `customKeys.json` 和 `extension-settings.json`，首次改写已有文件前在同目录备份为 `*.before-nix`。
+- `Mod+F` 打开 Strata。安装包自带的 Git 状态和十六进制查看器默认开启，已有插件开关优先。在「设置 → 插件」中可以切换这两项或启用 SQLite、字体和证书预览。
 - RSCode 使用上游预编译包，运行 `rscode .` 打开当前目录。`sysup-extra` 会更新它，也可以单独运行 `nix flake update rscode`。主机上的 `vscode-server` 仅为 Remote-SSH 连接提供兼容支持。
 - `home/modules/develop/editor/rscode/` 复用 Winc 的编辑器、终端和快捷键设置。用 `Alt+H/J/K` 聚焦文件树、终端和当前编辑器，`Alt+方向键` 切换分栏，`Alt+Shift+F` 手动格式化。RSCode 没有 Winc 的 Agent 面板，因此保留 `Alt+L` 给其他用途。
 - Home Manager 激活时合并 `~/.rscode/User/{settings,keybindings}.json` 和 `~/.rscode/argv.json`，首次改写已有文件前保留 `.before-nix`。受管设置以 Nix 为准，个人快捷键排在最后。缺少的扩展从本地 VSIX 安装，已有版本交给 RSCode 更新。激活时还会为当前简体中文包补齐 `languagepacks.json` 索引，供首次启动读取。
 - `home/desktop/niri/config.kdl` 管理快捷键。单独按下左右任一 Mod 键并在 250 毫秒内松开时，keyd 发出 `F19`，由 Niri 切换 Noctalia 控制中心。按住满 250 毫秒或使用组合键时不触发。可在 `nixos/desktop/niri.nix` 调整 `overload_tap_timeout`。
+- `Mod+A` 打开开始菜单，可固定应用，按 `Ctrl+Tab` 和 `Ctrl+Shift+Tab` 切换分类。Noctalia 由 systemd 用户服务随 Niri 启动。切换时保留已在运行的旧实例，下次登录后用 `systemctl --user status noctalia` 查看服务。由启动器打开的应用独立运行。
 - `home/desktop/noctalia/config.toml` 提供默认值。激活时，Home Manager 从 GUI 覆盖文件中移除 `bar.main` 的 `start`、`end`、`layer`、`font_family` 和 `shell.font_family`，并清理旧版两个未配置的插件占位。首次改动前备份到同目录的 `settings.toml.before-nix`。其余 GUI 设置保留。用 `noctalia config export --credentials omit` 查看合并结果。
 - Noctalia 从 `home/desktop/noctalia/strata.toml` 和 `winc.json` 生成 Strata 和 Winc 的主题。RSCode 通过 `rscode/theme.nu` 复用 Winc 的配色。激活时会从已有的 GUI 模板列表移除旧的 `zed`、`vscode` 和 `cava` 项，保留其他选择。
 
@@ -73,7 +75,7 @@ Endfield Remote（云终末地）由 Home Manager 安装，使用项目自带的
 ```nushell
 sysup                     # 等同 sysup-all，先 nix flake update，再 sysup-pkgs
 sysup-core                # nixpkgs、Home Manager、Niri、Noctalia
-sysup-extra               # 其余输入，包括 nixpkgs-lazy、Craft、Rigili 和 WowType
+sysup-extra               # 其余输入，包括 nixpkgs-lazy、Rigili 和 WowType
 sysup-pkgs                # pkgs/nvfetcher.toml 中的全部软件源
 sysup-pkgs strata         # 仅更新 Strata
 sysup-pkgs vi-tabs        # Firefox 扩展，按 Mozilla 的文件 ID 跟踪
@@ -83,7 +85,7 @@ sysup-pkgs glsl-analyzer-vsix  # RSCode 的 GLSL 离线安装包，已安装的�
 第一次激活前或不使用 Nushell 时，直接执行 `nix run .#update-pkgs`，单包用 `nix run .#update-pkgs -- zener`。`nix flake update` 本身只更新 Flake 输入。更新命令不切换系统、不提交。检查 `git diff`，再运行 `sysrebuild wenjiu`。
 
 - 新增或移除 Flake 输入时，同步调整 `home/modules/develop/cli/sysup.nu`。`nix flake check` 会检查每个直接输入恰好属于一个更新分组。
-- 系统和 Home Manager 共享 `pkgs`。微信、Discord 和腾讯会议使用 `pkgsLazy`。缓存和信任密钥集中在 `nixos/core/nix.nix`。Noctalia 保留上游锁定的依赖以使用二进制缓存。
+- 系统和 Home Manager 共享 `pkgs`，包括 DeckCraft、GridCraft、PDFCraft 和 WordCraft，随 `sysup-core` 更新。微信、Discord 和腾讯会议使用 `pkgsLazy`。缓存和信任密钥集中在 `nixos/core/nix.nix`。Noctalia 保留上游锁定的依赖以使用二进制缓存。
 - `pkgs/nvfetcher.toml` 定义上游和下载规则，`pkgs/*.nix` 负责打包。新增软件时也要在 `pkgs/default.nix` 注册。Home Manager 通过 `pkgs.localApps` 使用这些包。
 - `pkgs/_sources/` 只存放 nvfetcher 生成的文件，和 `flake.lock` 一样纳入版本控制，不要手改。Zener 编译器和标准库一起更新。`niri-zoom` 和 `qq-wayland-clipboard` 使用上游的 `Cargo.lock`，新路径会自动标记 `git add -N`，提交时记得包含旧路径的删除。
 - 单包验证示例：`nix build --no-link .#zener`。在 `sysup-all` 第二步失败时，`flake.lock` 可能已更新；检查差异后可单独重试 `sysup-pkgs`。
@@ -108,7 +110,7 @@ himalaya message read -a personal 123  # 用列表中的账户名和邮件 ID
 
 ## 输入法
 
-在 [input-method.nix](home/modules/essential/input-method.nix) 的 `fcitx5.settings` 中修改输入法组、快捷键、候选框和 WowType 偏好。首次登录即可用 `Ctrl+Space` 在美式键盘和 WowType 之间切换，各应用共享中英文状态。候选框沿用桌面主字体，明暗主题跟随系统。
+在 [input-method.nix](home/modules/essential/input-method.nix) 的 `fcitx5.settings` 中修改输入法组、快捷键、候选框和 WowType 偏好。首次登录即可用 `Ctrl+Space` 在美式键盘和 WowType 之间切换，各应用共享中英文状态。候选框沿用桌面主字体，明暗主题跟随系统。 编辑区预输入的拼音用空格分音节，避免网页代码块把单引号当成字符串标记。微信启动器单独清除 `QT_IM_MODULE`，让微信在 Wayland 下选择原生输入协议。
 
 Home Manager 按文件管理 `~/.config/fcitx5/` 下的 `config`、`profile` 和 `conf/{classicui,wowtype,chttrans}.conf`。图形设置工具对这些文件的修改可能在下次激活时被覆盖。个人词库、学习记录和缓存留在本机。
 
@@ -126,16 +128,21 @@ ghostty +show-face --string="Aa中文𠮷𠀀한󰏖🚀𝑥𝄞"
 
 ## Winc 与 Agent
 
-用 `winc .` 打开项目，在「设置 → 插件」中启用「智能体」并按需授权。Home Manager 不预选智能体、模型或角色，不写入会话状态。已有对话切换智能体会打开新标签，不会自动转移上下文。
+用 `winc .` 打开项目，在「设置 → 插件」中启用「智能体」并按需授权。Home Manager 不预选智能体、模型或角色，不改对话内容。已有对话切换智能体会打开新标签，不会自动转移上下文。
 
-- Codex：在智能体列表选择「自定义…」，命令填 `codex-acp`，参数留空，点击「保存并连接」。Nix 提供的适配器复用本机的 `codex`。内置 Codex 条目只检查 Winc 的 npm 缓存，即使已通过 Nix 安装也可能显示「未安装」，无需点击安装。
+- 在智能体列表选择内置「Codex」。Winc Agent 1.1.5 能识别本机的 `codex-acp`，和旧的自定义命令共用 Nix 提供的 Codex 和通知脚本。避免点击「下载并安装」，插件会优先使用自己缓存的适配器。
+- 要继续旧对话，在原项目打开智能体面板，等待已保存的标签恢复。也可以从「历史记录」选择原对话。切换智能体和「新对话」都会另开会话。删除自定义入口会同时清除该入口在插件中的历史和标签，迁移后先确认原对话能恢复。
 - Google Antigravity 和 OpenCode：可在智能体列表中选择，或用「自定义」运行本机的 `agy acp` 或 `opencode acp`（命令与参数分开填）。
+
+按 `Ctrl+Shift+P` 搜「智能体：打开插件设置」。勾选「此项目使用单独的设置」后即可仅对这个项目开启「简洁模式」，隐藏已完成的工具调用和思考行。要恢复完整显示，只需取消「简洁模式」。
 
 受管插件使用本机 `codex-acp` 时，每轮对话正常结束后会播放一次 `end-turn.wav`，同时 Noctalia 在右上角显示项目名 10 秒。左击通知卡片返回对应的 Winc 窗口，右击或超时关闭。完成提示音由 PipeWire 播放，保留 4 dB 增益和 300 毫秒蓝牙唤醒静音。Noctalia 对这类通知关闭系统音，避免重复响铃。取消或报错时不发完成通知也不响铃，等待授权时仍播放短提示音。应用配置后重启 Winc，原有命令和参数无需更改。其他本机 ACP 智能体也可以用插件专用命令 `acp-notify`，例如 OpenCode 的参数分两行填 `opencode` 和 `acp`。
 
 [通知脚本](home/modules/develop/editor/winc-notify.nu) 用 Winc 进程和项目名识别 Niri 窗口，点击时核对窗口 ID。同名目录或自定义项目名无法唯一匹配时，交给 Winc 按完整目录定位。跳转的目标是项目窗口，同一窗口内的多个对话标签仍由 Winc 管理。
 
-`sysup-pkgs winc` 一起更新编辑器、官方 Agent 插件及其 Linux 二进制。Winc 不扫描软链接插件，Home Manager 激活时会同步 `~/.config/winc/plugins/winc.agent/` 中带 `.nix-managed` 标记的安装；不会接管手动安装的同名目录。请用上述命令更新受管插件，而不是在编辑器中重装。
+`sysup-pkgs winc` 一起更新编辑器、官方 Agent 插件及其 Linux 二进制。Winc 不扫描软链接插件，Home Manager 激活时会同步 `~/.config/winc/plugins/winc.agent/` 中带 `.nix-managed` 标记的安装，不会接管手动安装的同名目录。请用上述命令更新受管插件。
+
+已启用的受管插件更新时，如果原授权对应当前安装的版本，且新旧插件的权限声明、启动入口和页面定义相同，Home Manager 只更新 `~/.local/state/winc/state.json` 中该授权的版本号。已撤销和待确认的权限保持原样，手动禁用的插件保持关闭。首次安装或权限、入口变化时，仍需在 Winc 中确认。
 
 更新 Winc 主程序或补丁后，保存工作并关闭所有 Winc 窗口，再从外部终端运行 `winc .`。内置「重启」会沿用旧的 Nix Store 路径，可能提示新命令不存在。要保留旧窗口并单独验证新版，可用 `winc --new-instance .`。
 

@@ -1,7 +1,7 @@
 { pkgs, lib, source }:
 let
   appId = "io.github.lgse.Strata";
-  previewTools = with pkgs; [
+  sandboxTools = with pkgs; [
     ffmpeg
     ffmpegthumbnailer
     imagemagick
@@ -9,6 +9,10 @@ let
     squashfsTools
     coreutils
     fontconfig
+    # Bundled plugins use the same isolated PATH as media previews.
+    git
+    openssl
+    sqlite
   ];
 in
 # Use the upstream release instead of rebuilding the Rust / Rune workspace.
@@ -25,9 +29,6 @@ pkgs.stdenvNoCC.mkDerivation {
     glib
     gsettings-desktop-schemas
     libxkbcommon
-    pango
-    poppler
-    cairo
     gdk-pixbuf
     librsvg
   ];
@@ -48,6 +49,13 @@ pkgs.stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
     install -Dm755 strata "$out/bin/strata"
+    mkdir -p "$out/share/strata"
+    cp -r plugins "$out/share/strata/"
+    # Strata gives explicit GUI choices in plugins.toml precedence over these
+    # defaults. User-installed plugins with the same IDs keep their own grants.
+    for plugin in strata.git-status strata.hex-inspector; do
+      sed -i '1i default_enabled = true' "$out/share/strata/plugins/$plugin/manifest.toml"
+    done
     install -Dm644 ${appId}.svg -t "$out/share/icons/hicolor/scalable/apps"
     install -Dm644 ${appId}.desktop -t "$out/share/applications"
     install -Dm644 ${appId}.FileManager1.service "$out/share/dbus-1/services/org.freedesktop.FileManager1.service"
@@ -63,14 +71,23 @@ pkgs.stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
-  # The release defaults to /usr inside its isolated media preview helpers.
+  # The release defaults to /usr inside its isolated helpers.
   preFixup = ''
     gappsWrapperArgs+=(
       --set STRATA_SANDBOX_ROOT /nix/store
-      --set STRATA_SANDBOX_PATH ${lib.makeBinPath previewTools}
+      --set STRATA_SANDBOX_PATH ${lib.makeBinPath sandboxTools}
       --set STRATA_SANDBOX_PRLIMIT ${lib.getBin pkgs.util-linux}/bin/prlimit
       --set STRATA_SANDBOX_GDK_PIXBUF_MODULE_FILE ${pkgs.librsvg}/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache
     )
+  '';
+
+  doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    export HOME="$TMPDIR/strata-check"
+    mkdir -p "$HOME"
+    "$out/bin/strata" --check-plugin --load "$out"/share/strata/plugins/*
+    runHook postInstallCheck
   '';
 
   meta = {

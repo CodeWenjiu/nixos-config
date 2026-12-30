@@ -9,12 +9,6 @@
     # `nix flake update nixpkgs-lazy` (see sysup-extra in sysup.nu).
     nixpkgs-lazy.url = "github:nixos/nixpkgs?ref=nixos-unstable";
 
-    # Craft 系列（DeckCraft 等）的社区打包，直接跟上游 release。
-    nix-craftapps = {
-      url = "github:olafkfreund/nix-craftapps";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # WowType：fcitx5 的拼音输入法（Rust 引擎 + C++ addon）。官方 flake 同时
     # 提供 packages.default 和 overlay。跟 release 分支，不用 main。
     wowtype = {
@@ -88,12 +82,14 @@
           inherit pkgs;
           inputNames = builtins.attrNames (removeAttrs inputs [ "self" ]);
         };
+        firefox-keys = import ./checks/firefox-keys.nix { inherit pkgs; };
         mail = import ./checks/mail.nix { inherit pkgs; };
         noctalia-settings = import ./checks/noctalia.nix { inherit pkgs; };
         rscode = import ./checks/rscode.nix {
           inherit pkgs;
           rscode = inputs.rscode.packages.${system}.default;
         };
+        winc-agent = import ./checks/winc-agent.nix { inherit pkgs; };
         winc-notifications = import ./checks/winc-notifications.nix { inherit pkgs; };
         mihomo = import ./checks/mihomo.nix {
           inherit pkgs;

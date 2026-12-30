@@ -1,15 +1,12 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./console.nix
     ./fonts.nix
     ./keyring.nix
     ./niri.nix
-    inputs.nix-craftapps.nixosModules.default
   ];
 
-  # Craft needs the system font directory. Applications are chosen in Home Manager.
-  programs.craftapps.enable = true;
   environment.pathsToLink = [ "/share/fcitx5/themes" ];
 
   hardware.graphics = {

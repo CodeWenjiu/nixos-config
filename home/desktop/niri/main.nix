@@ -10,7 +10,6 @@
 
   home.packages = with pkgs; [
     xwayland-satellite
-    libdisplay-info
     waylyrics
   ];
 

@@ -38,10 +38,15 @@
     fi
   '';
 
+  # During a live switch the old Niri session may still own Noctalia's
+  # per-display lock. Leave it running until the next login.
+  systemd.user.services.noctalia.Service.ExecCondition =
+    "${pkgs.util-linux}/bin/flock -n %t/noctalia-\${WAYLAND_DISPLAY}.lock ${pkgs.coreutils}/bin/true";
+
   programs.noctalia = {
     package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
     enable = true;
-    systemd.enable = false;
+    systemd.enable = true;
     settings = lib.recursiveUpdate (builtins.fromTOML (builtins.readFile ./config.toml)) {
       bar.main.font_family = desktopFont;
       shell.font_family = desktopFont;

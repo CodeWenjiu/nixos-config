@@ -73,8 +73,15 @@ let
     exec ${pkgs.nushell}/bin/nu --no-config-file ${./winc-acp.nu} \
       "$PPID" ${permission} ${completion} "$@"
   '';
-  codexAcp = pkgs.writeShellScriptBin "codex-acp" ''
-    exec ${acpNotify}/bin/acp-notify ${pkgs.codex-acp}/bin/codex-acp "$@"
+  # Winc Agent looks for npm manifests next to PATH entries before checking
+  # bare executables. Let both the built-in Codex and custom commands notify.
+  codexAcp = pkgs.runCommandLocal "winc-codex-acp" {
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+  } ''
+    makeWrapper ${acpNotify}/bin/acp-notify "$out/bin/codex-acp" \
+      --add-flags ${pkgs.codex-acp}/bin/codex-acp
+    ln -s ${pkgs.codex-acp}/lib "$out/lib"
+    test -f "$out/lib/node_modules/@agentclientprotocol/codex-acp/package.json"
   '';
   # Only Winc's plugin should see the notifying adapter.
   wincAgent = pkgs.localApps.winc-agent.overrideAttrs (old: {
@@ -85,7 +92,7 @@ let
     '';
   });
   plugin = "${wincAgent}/share/winc/plugins/winc.agent";
-  pluginDir = "${config.xdg.configHome}/winc/plugins/winc.agent";
+  syncAgent = import ./winc-agent-sync.nix { inherit pkgs; };
 in
 {
   home.packages = [
@@ -97,16 +104,7 @@ in
     run ${lib.getExe mergeSettings} "${config.xdg.configHome}/winc"
   '';
 
-  # Winc skips symlinked plugin directories and manifests. Keep the directory
-  # writable for icons, and leave manually installed copies alone.
-  home.activation.wincAgent = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if [ ! -L "${pluginDir}" ] && { [ ! -e "${pluginDir}" ] || [ -f "${pluginDir}/.nix-managed" ]; }; then
-      # Mark a new install before copying so interrupted syncs can be retried.
-      if [ ! -e "${pluginDir}" ]; then
-        run mkdir -p "${pluginDir}"
-        run touch "${pluginDir}/.nix-managed"
-      fi
-      run ${pkgs.rsync}/bin/rsync -rcp --chmod=u+w ${plugin}/ "${pluginDir}/"
-    fi
+  home.activation.wincAgent = lib.hm.dag.entryAfter [ "wincSettings" ] ''
+    run ${lib.getExe syncAgent} ${plugin} "${config.xdg.configHome}/winc" "${config.xdg.stateHome}/winc"
   '';
 }

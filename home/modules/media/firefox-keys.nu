@@ -36,9 +36,12 @@ def tab-keys [original: record, addon: string] {
 }
 
 def main [profile: string, addon: string] {
-    # Rebind Alt+D, leaving the primary Ctrl+L shortcut intact.
+    # Keep Ctrl+L and the global Ctrl+Shift+T restore command intact.
     configure ($profile | path join customKeys.json) {} {|keys|
-        $keys | upsert focusURLBar2 {modifiers: "alt,shift", key: "L"}
+        $keys
+        | upsert focusURLBar2 {modifiers: "alt,shift", key: "L"}
+        | upsert key_copyTabURL {modifiers: "alt,shift", key: "C"}
+        | upsert key_undoCloseTab {modifiers: "alt,shift", key: "U"}
     }
     configure ($profile | path join extension-settings.json) {version: 3} {|settings|
         tab-keys $settings $addon

@@ -1,23 +1,12 @@
 {
   pkgs,
   config,
-  lib,
   ...
 }:
 {
   home.sessionPath = [
     "${config.home.homeDirectory}/.apps"
   ];
-
-  # Earlier config.nu wrote a second prompt into Nushell's autoload directory.
-  # Retire it only if it still exactly matches Starship's generated script.
-  home.activation.retireStarshipAutoload = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    legacy="${config.xdg.dataHome}/nushell/vendor/autoload/starship.nu"
-    if [[ -f "$legacy" && ! -L "$legacy" ]] &&
-      "${config.home.profileDirectory}/bin/starship" init nu | ${pkgs.diffutils}/bin/cmp -s - "$legacy"; then
-      run ${pkgs.coreutils}/bin/mv -n -- "$legacy" "$legacy.before-nix"
-    fi
-  '';
 
   programs = {
     nushell = {

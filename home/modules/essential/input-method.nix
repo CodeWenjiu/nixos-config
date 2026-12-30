@@ -58,6 +58,7 @@ in
           };
           wowtype.globalSection = {
             WindowMode = "Same";
+            InlineSpaceSeparator = true;
             ShiftToggle = "Off";
             DateTime = false;
             Calculator = false;
@@ -92,7 +93,7 @@ in
   # 让 wowtype-config、wowtype-check 和 wowtype-show 也能从 PATH 调用。
   home.packages = [ wowtype ];
 
-  # environment.d 由 systemd 用户管理器在登录时读取，niri 与它启动的应用
-  # （包括 XWayland 的微信）都会继承。改了之后需要重新登录才生效。
+  # systemd 用户管理器在登录时读取 environment.d，niri 与它启动的应用都会继承。
+  # 修改这里的变量后需要重新登录才生效。
   systemd.user.sessionVariables = imVariables;
 }

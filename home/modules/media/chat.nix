@@ -17,13 +17,16 @@ let
 
   # VLC needs its own libffmpeg.so. Nixpkgs pins WMPF's incompatible copy
   # by absolute path, so it is unaffected by the wrapper's search path.
+  # Let the WeChat launcher select text-input-v3 on Wayland and use
+  # XMODIFIERS on X11. An inherited QT_IM_MODULE overrides that choice.
   wechatWithStrata = pkgs.symlinkJoin {
     inherit (pkgsLazy.wechat) pname version meta;
     paths = [ pkgsLazy.wechat ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram "$out/bin/wechat" \
-        --prefix PATH : ${lib.makeBinPath [ revealInStrata pkgs.which ]} \
+        --unset QT_IM_MODULE \
+        --prefix PATH : ${revealInStrata}/bin \
         --prefix LD_LIBRARY_PATH : ${pkgsLazy.wechat}/opt/wechat/vlc_plugins/codec
     '';
   };

@@ -23,7 +23,7 @@ def sysup-core [] {
 def sysup-extra [] {
   update-flake-inputs [
     nixpkgs-lazy minegrub-theme endfield-remote rscode vscode-server
-    nix-craftapps rigili wowtype
+    rigili wowtype
   ]
 }
 

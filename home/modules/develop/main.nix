@@ -4,13 +4,11 @@
 }:
 {
   home.packages = with pkgs; [
-    nil
     virtualboxKvm
   ];
 
   programs.direnv = {
     enable = true;
-    enableZshIntegration = true;
     nix-direnv.enable = true;
     silent = true;
   };
