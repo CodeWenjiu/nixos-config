@@ -85,6 +85,53 @@
         },
         "version": "94f24aaa026b49961ba8768ae838d130d62d84b6"
     },
+    "qq-video": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "qq-video",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "SHORiN-KiWATA",
+            "repo": "linuxqq-wayland-fix",
+            "rev": "v0.2.47",
+            "sha256": "sha256-F9QCH9eBa+k9T3B92wnRFOkVaenUJtuyHJAfJ/34QkI=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "v0.2.47"
+    },
+    "qq-wayland-clipboard": {
+        "cargoLock": {
+            "Cargo.lock": [
+                "sha256-H57ek2bpdufIZ9cWGW+bKq12o8qhUKyuQmJ6O56czuc=/Cargo.lock",
+                {}
+            ]
+        },
+        "date": "2026-08-06",
+        "extract": null,
+        "name": "qq-wayland-clipboard",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "w568w",
+            "repo": "qq-wayland-clipboard",
+            "rev": "27ce5ac5c8ed9a2723160db4b8e8d8bc943d910a",
+            "sha256": "sha256-H57ek2bpdufIZ9cWGW+bKq12o8qhUKyuQmJ6O56czuc=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "27ce5ac5c8ed9a2723160db4b8e8d8bc943d910a"
+    },
     "strata": {
         "cargoLock": null,
         "date": null,

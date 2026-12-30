@@ -53,6 +53,8 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 
 ## 桌面与编辑器
 
+- Wayland 下从应用菜单或终端运行 `qq` 时，[qq-wayland-clipboard](https://github.com/w568w/qq-wayland-clipboard) 随 QQ 启停。QQ 窗口仍使用原生 Wayland，独立的 Xvfb 接收 QQ 通过 X11 复制的内容，桥接程序会将误标为 PNG 的图片转成真正的 PNG。首次应用后从托盘完全退出 QQ 再打开。微信继续使用 `wechat-clipboard` 服务。
+- 微信的聊天视频由内置 VLC 播放，启动器让它优先加载配套的 FFmpeg。QQ 在 Wayland 下使用 [linuxqq-wayland-fix](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix) 的视频处理部分。打开「视频播放器」时，普通 H.264 仍在 QQ 里播放，已下载的 HEVC 等不兼容视频交给 mpv。没有本地文件的在线预览仍由 QQ 处理。排查时可以先从托盘退出 QQ，再用 `with-env { QQ_WAYLAND_FIX_VIDEO_PLAYER: "qq" } { qq }` 暂时关闭分流。
 - Firefox 用 `Alt+Shift+L` 聚焦地址栏并全选网址，替换 `Alt+D`，保留 `Ctrl+L`。通过 [vi-tabs](https://addons.mozilla.org/firefox/addon/vi-tabs/) 用 `Alt+Shift+J/K` 切换到下一个或上一个标签页，首尾循环。扩展还提供 `Alt+G` 跳到末页、`Alt+Shift+G` 跳到首页、`Alt+Shift+1–9` 移动标签页。
 - 首次应用或更改键位时先退出 Firefox，再重建系统。Home Manager 将上述三个快捷键合并到 `customKeys.json` 和 `extension-settings.json`，首次改写已有文件前在同目录备份为 `*.before-nix`。
 - RSCode 使用上游预编译包，运行 `rscode .` 打开当前目录。`sysup-extra` 会更新它，也可以单独运行 `nix flake update rscode`。主机上的 `vscode-server` 仅为 Remote-SSH 连接提供兼容支持。
@@ -69,7 +71,7 @@ Endfield Remote（云终末地）由 Home Manager 安装，使用项目自带的
 系统和 Home Manager 共享 `pkgs`。微信、Discord 和腾讯会议显式使用 `pkgsLazy`。`sysup-core` 更新核心依赖，`sysup-extra` 包含 `nixpkgs-lazy`。缓存和信任密钥集中在 `nixos/core/nix.nix`。Noctalia 保留上游锁定的依赖以使用二进制缓存。
 
 ```nushell
-sysup-pkgs strata  # 单独更新，也支持 carillon、cloudy、winc、horizon-launcher、zener、niri-zoom、nianmono
+sysup-pkgs strata  # 单独更新，也支持 carillon、cloudy、winc、horizon-launcher、zener、niri-zoom、nianmono、qq-wayland-clipboard、qq-video
 sysup-pkgs         # 只更新 pkgs/ 下的本地软件包
 sysup-all          # 先 nix flake update，再 sysup-pkgs
 ```
@@ -77,7 +79,7 @@ sysup-all          # 先 nix flake update，再 sysup-pkgs
 第一次激活前或不使用 Nushell 时，直接执行 `nix run .#update-pkgs`，单包用 `nix run .#update-pkgs -- zener`。`nix flake update` 本身只更新 Flake 输入。更新命令不切换系统、不提交。检查 `git diff`，再运行 `sysrebuild wenjiu`。
 
 - `pkgs/nvfetcher.toml` 定义上游和下载规则，`pkgs/*.nix` 负责打包。新增软件时也要在 `pkgs/default.nix` 注册。Home Manager 通过 `pkgs.localApps` 使用这些包。
-- `pkgs/_sources/` 只存放 nvfetcher 生成的文件，和 `flake.lock` 一样纳入版本控制，不要手改。Zener 编译器和标准库一起更新；`niri-zoom` 使用上游的 `Cargo.lock`，新路径会自动标记 `git add -N`，提交时记得包含旧路径的删除。
+- `pkgs/_sources/` 只存放 nvfetcher 生成的文件，和 `flake.lock` 一样纳入版本控制，不要手改。Zener 编译器和标准库一起更新。`niri-zoom` 和 `qq-wayland-clipboard` 使用上游的 `Cargo.lock`，新路径会自动标记 `git add -N`，提交时记得包含旧路径的删除。
 - 单包验证示例：`nix build --no-link .#zener`。在 `sysup-all` 第二步失败时，`flake.lock` 可能已更新；检查差异后可单独重试 `sysup-pkgs`。
 
 ## 邮箱与新邮件通知

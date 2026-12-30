@@ -56,6 +56,35 @@
     };
     date = "2026-09-03";
   };
+  qq-video = {
+    pname = "qq-video";
+    version = "v0.2.47";
+    src = fetchFromGitHub {
+      owner = "SHORiN-KiWATA";
+      repo = "linuxqq-wayland-fix";
+      rev = "v0.2.47";
+      fetchSubmodules = false;
+      sha256 = "sha256-F9QCH9eBa+k9T3B92wnRFOkVaenUJtuyHJAfJ/34QkI=";
+    };
+  };
+  qq-wayland-clipboard = {
+    pname = "qq-wayland-clipboard";
+    version = "27ce5ac5c8ed9a2723160db4b8e8d8bc943d910a";
+    src = fetchFromGitHub {
+      owner = "w568w";
+      repo = "qq-wayland-clipboard";
+      rev = "27ce5ac5c8ed9a2723160db4b8e8d8bc943d910a";
+      fetchSubmodules = false;
+      sha256 = "sha256-H57ek2bpdufIZ9cWGW+bKq12o8qhUKyuQmJ6O56czuc=";
+    };
+    cargoLock."Cargo.lock" = {
+      lockFile = ./. + "/sha256-H57ek2bpdufIZ9cWGW+bKq12o8qhUKyuQmJ6O56czuc=/Cargo.lock";
+      outputHashes = {
+
+      };
+    };
+    date = "2026-08-06";
+  };
   strata = {
     pname = "strata";
     version = "1.4.0";

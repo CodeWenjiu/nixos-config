@@ -55,3 +55,13 @@ src.git = "https://github.com/Ahmedhossamdev/niri-zoom.git"
 src.branch = "master"
 fetch.github = "Ahmedhossamdev/niri-zoom"
 cargo_lock = ["Cargo.lock"]
+
+[qq-wayland-clipboard]
+src.git = "https://github.com/w568w/qq-wayland-clipboard.git"
+src.branch = "main"
+fetch.github = "w568w/qq-wayland-clipboard"
+cargo_lock = ["Cargo.lock"]
+
+[qq-video]
+src.github = "SHORiN-KiWATA/linuxqq-wayland-fix"
+fetch.github = "SHORiN-KiWATA/linuxqq-wayland-fix"

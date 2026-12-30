@@ -15,6 +15,8 @@ in
   };
   horizon-launcher = package "horizon-launcher";
   niri-zoom = package "niri-zoom";
+  qq-video = package "qq-video";
+  qq-wayland-clipboard = package "qq-wayland-clipboard";
   zener = pkgs.callPackage ./zener.nix {
     source = sources.zener;
     stdlibSource = sources.zener-stdlib;
