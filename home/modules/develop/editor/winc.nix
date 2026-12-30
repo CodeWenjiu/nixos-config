@@ -57,9 +57,21 @@ let
       -i "$theme/message-new-instant.oga" -af 'volume=4dB,adelay=300:all=1' \
       -c:a pcm_s24le "$out/end-turn.wav"
   '';
+  playSound = name:
+    "${pkgs.coreutils}/bin/timeout 5 ${pkgs.pipewire}/bin/pw-play --media-role Notification ${sounds}/${name}";
+  permission = pkgs.writeShellScript "winc-permission" ''
+    exec ${playSound "message.oga"}
+  '';
+  completion = pkgs.writeShellScript "winc-completion" ''
+    ${playSound "end-turn.wav"} &
+    # Waiting for a notification click must not hold the ACP stream open.
+    export PATH=${lib.makeBinPath [ pkgs.libnotify config.programs.niri.package ]}
+    exec ${pkgs.util-linux}/bin/setsid --fork ${pkgs.coreutils}/bin/timeout 90 \
+      ${lib.getExe pkgs.nushell} --no-config-file ${./winc-notify.nu} "$1" ${lib.getExe winc}
+  '';
   acpNotify = pkgs.writeShellScriptBin "acp-notify" ''
     exec ${pkgs.nushell}/bin/nu --no-config-file ${./winc-acp.nu} \
-      ${pkgs.coreutils}/bin/timeout ${pkgs.pipewire}/bin/pw-play ${sounds} "$@"
+      "$PPID" ${permission} ${completion} "$@"
   '';
   codexAcp = pkgs.writeShellScriptBin "codex-acp" ''
     exec ${acpNotify}/bin/acp-notify ${pkgs.codex-acp}/bin/codex-acp "$@"

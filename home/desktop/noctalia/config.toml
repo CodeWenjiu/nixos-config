@@ -184,6 +184,12 @@ force = true
 enable_daemon = true
 layer = "overlay"
 
+[notification.filter.winc-completion]
+match = "winc.acp.completed"
+# Winc 的 ACP 适配器已播放完成提示音，避免重复响铃。
+play_sound = false
+override_duration = 10000
+
 [osd]
 position = "top_right"
 

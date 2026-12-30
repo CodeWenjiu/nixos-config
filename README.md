@@ -28,7 +28,7 @@ nix flake check
 nixos-rebuild build --no-link --flake .#wenjiu
 ```
 
-`nix flake check` 会构建系统，并离线检查邮件配置、Mihomo 规则注入和 Noctalia 设置迁移。单独检查可运行 `nix build --no-link .#checks.x86_64-linux.mail`，或将末尾的 `mail` 换为 `mihomo`、`noctalia-settings`。
+`nix flake check` 会构建系统，并离线检查邮件配置、Mihomo 规则注入、Noctalia 设置迁移和 Winc 通知。单独检查可运行 `nix build --no-link .#checks.x86_64-linux.mail`，或将末尾的 `mail` 换为 `mihomo`、`noctalia-settings`、`winc-notifications`。
 
 桌面或登录配置调整后，先确认本地密码可用，保存工作，再临时激活。`test` 会实际切换服务并运行 Home Manager，应用写入的个人文件不会随系统回滚。
 
@@ -116,7 +116,9 @@ ghostty +show-face --string="Aa中文𠮷𠀀한󰏖🚀𝑥𝄞"
 - Codex：在智能体列表选择「自定义…」，命令填 `codex-acp`，参数留空，点击「保存并连接」。Nix 提供的适配器复用本机的 `codex`。内置 Codex 条目只检查 Winc 的 npm 缓存，即使已通过 Nix 安装也可能显示「未安装」，无需点击安装。
 - Google Antigravity 和 OpenCode：可在智能体列表中选择，或用「自定义」运行本机的 `agy acp` 或 `opencode acp`（命令与参数分开填）。
 
-受管插件在本机用自定义命令 `codex-acp` 时，等待授权会播放短促的 `message.oga`，一轮正常结束会播放 `end-turn.wav`，取消时静音。`home/modules/develop/editor/winc.nix` 在构建时为 `message-new-instant.oga` 增益 `+4 dB`，并在开头加上 300 毫秒静音，给蓝牙耳机留出唤醒时间。应用配置后重启 Winc，原有命令和参数无需更改。其他本机 ACP 智能体也可以用插件专用命令 `acp-notify`，例如 OpenCode 的参数分两行填 `opencode` 和 `acp`。提示音来自 FreeDesktop 音效主题，由 PipeWire 播放，不影响终端。
+受管插件使用本机 `codex-acp` 时，每轮对话正常结束后会播放一次 `end-turn.wav`，同时 Noctalia 在右上角显示项目名 10 秒。左击通知卡片返回对应的 Winc 窗口，右击或超时关闭。完成提示音由 PipeWire 播放，保留 4 dB 增益和 300 毫秒蓝牙唤醒静音。Noctalia 对这类通知关闭系统音，避免重复响铃。取消或报错时不发完成通知也不响铃，等待授权时仍播放短提示音。应用配置后重启 Winc，原有命令和参数无需更改。其他本机 ACP 智能体也可以用插件专用命令 `acp-notify`，例如 OpenCode 的参数分两行填 `opencode` 和 `acp`。
+
+[通知脚本](home/modules/develop/editor/winc-notify.nu) 用 Winc 进程和项目名识别 Niri 窗口，点击时核对窗口 ID。同名目录或自定义项目名无法唯一匹配时，交给 Winc 按完整目录定位。跳转的目标是项目窗口，同一窗口内的多个对话标签仍由 Winc 管理。
 
 `sysup-pkgs winc` 一起更新编辑器、官方 Agent 插件及其 Linux 二进制。Winc 不扫描软链接插件，Home Manager 激活时会同步 `~/.config/winc/plugins/winc.agent/` 中带 `.nix-managed` 标记的安装；不会接管手动安装的同名目录。请用上述命令更新受管插件，而不是在编辑器中重装。
 

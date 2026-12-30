@@ -75,6 +75,7 @@
         wenjiu = config.system.build.toplevel;
         mail = import ./checks/mail.nix { inherit pkgs; };
         noctalia-settings = import ./checks/noctalia.nix { inherit pkgs; };
+        winc-notifications = import ./checks/winc-notifications.nix { inherit pkgs; };
         mihomo = import ./checks/mihomo.nix {
           inherit pkgs;
           injectRules = config.systemd.services.mihomo.serviceConfig.ExecStartPre;
