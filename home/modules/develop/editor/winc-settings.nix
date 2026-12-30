@@ -1,8 +1,11 @@
 { desktopFont, focusShortcuts }:
 let
-  # Winc cycles panes instead of addressing a spatial neighbour.
-  previous = [ "alt+left" "alt+up" "alt+shift+h" "alt+shift+k" ];
-  next = [ "alt+right" "alt+down" "alt+shift+l" "alt+shift+j" ];
+  # Pane bindings take precedence over global focus commands. RSCode imports
+  # these settings without focusShortcuts and keeps both sets of pane keys.
+  focusKeys = builtins.concatLists (builtins.attrValues focusShortcuts);
+  paneKeys = builtins.filter (key: !(builtins.elem key focusKeys));
+  previous = paneKeys [ "alt+left" "alt+up" "alt+shift+h" "alt+shift+k" ];
+  next = paneKeys [ "alt+right" "alt+down" "alt+shift+l" "alt+shift+j" ];
 in
 {
   theme = "dark";

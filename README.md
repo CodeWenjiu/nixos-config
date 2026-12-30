@@ -53,6 +53,8 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 
 ## 桌面与编辑器
 
+- Firefox 用 `Alt+Shift+L` 聚焦地址栏并全选网址，替换 `Alt+D`，保留 `Ctrl+L`。通过 [vi-tabs](https://addons.mozilla.org/firefox/addon/vi-tabs/) 用 `Alt+Shift+J/K` 切换到下一个或上一个标签页，首尾循环。扩展还提供 `Alt+G` 跳到末页、`Alt+Shift+G` 跳到首页、`Alt+Shift+1–9` 移动标签页。
+- 首次应用或更改键位时先退出 Firefox，再重建系统。Home Manager 将上述三个快捷键合并到 `customKeys.json` 和 `extension-settings.json`，首次改写已有文件前在同目录备份为 `*.before-nix`。
 - RSCode 使用上游预编译包，运行 `rscode .` 打开当前目录。`sysup-extra` 会更新它，也可以单独运行 `nix flake update rscode`。主机上的 `vscode-server` 仅为 Remote-SSH 连接提供兼容支持。
 - `home/modules/develop/editor/rscode/` 复用 Winc 的编辑器、终端和快捷键设置。用 `Alt+H/J/K` 聚焦文件树、终端和当前编辑器，`Alt+方向键` 切换分栏，`Alt+Shift+F` 手动格式化。RSCode 没有 Winc 的 Agent 面板，因此保留 `Alt+L` 给其他用途。
 - Home Manager 激活时合并 `~/.rscode/User/{settings,keybindings}.json` 和 `~/.rscode/argv.json`，首次改写已有文件前保留 `.before-nix`。受管设置以 Nix 为准，个人快捷键排在最后。缺少的扩展从本地 VSIX 安装，已有版本交给 RSCode 更新。激活时还会为当前简体中文包补齐 `languagepacks.json` 索引，供首次启动读取。
@@ -131,7 +133,7 @@ ghostty +show-face --string="Aa中文𠮷𠀀한󰏖🚀𝑥𝄞"
 
 Winc 0.4.0 的主程序由 Nix 从源码构建。升级到其他版本会恢复使用官方二进制，并清理仍为旧默认值的四个聚焦快捷键。用户自定义绑定保留，届时需复查以下补丁。
 
-- `pkgs/winc-focus.patch` 增加四个聚焦命令。按 `Alt+H` 聚焦文件树，`Alt+J` 聚焦终端，`Alt+K` 回到当前编辑区，`Alt+L` 聚焦 Agent 输入框。面板关闭时自动展开，重复按键不会收起面板。
+- `pkgs/winc-focus.patch` 增加四个聚焦命令。按 `Alt+Shift+H` 聚焦文件树，`Alt+Shift+J` 聚焦终端，`Alt+Shift+K` 回到当前编辑区，`Alt+Shift+L` 聚焦 Agent 输入框。面板关闭时自动展开，重复按键不会收起面板。
 - `pkgs/winc-ime.patch` 修复中文输入法组字跨行后对话框仍只有一行的问题。在 Agent 输入框里打字到行尾，再输入拼音并选词，检查输入框能否随文字展开、清空后缩回一行。
 - `pkgs/winc-paste-images.patch` 让 Agent 输入框的 `Ctrl+V` 自动处理大图。剪贴板位图优先使用 PNG，普通 4K 截图只要编码后不超过 3 MB 就能保留原分辨率。超出限制时，不透明图片可转为 JPEG，透明图片保留 PNG，必要时等比缩小。只转换附件副本，剪贴板和文件原件保持不变。
 
@@ -139,7 +141,7 @@ Winc 0.4.0 的主程序由 Nix 从源码构建。升级到其他版本会恢复�
 
 `home/modules/develop/editor/winc-settings.nix` 在 Winc 的 VS Code 键位方案上自定义快捷键。激活时合并到可写的 `~/.config/winc/config.json`，声明的键优先，其他设置保留。首次改写已有配置前备份为 `config.json.before-nix`。Noctalia 将深色主题写入 `~/.config/winc/themes/noctalia-dark.json`。
 
-- `Alt+方向键` 或 `Alt+Shift+H/J/K/L`：Winc 0.4 只支持循环切换分屏，左/上为上一屏，右/下为下一屏。编辑区与终端各自循环。`Ctrl+K` 后按 `→` 或 `↓` 创建分屏，改按 `Alt+↑/↓` 移动代码行。
+- `Alt+方向键` 循环切换分屏，左/上为上一屏，右/下为下一屏。编辑区与终端各自循环。`Ctrl+K` 后按 `→` 或 `↓` 创建分屏，改按 `Alt+↑/↓` 移动代码行。
 - `Ctrl+V`：在终端粘贴。`Ctrl+Shift+L`：清空终端。
 - 用 `Ctrl+?` 或 `Ctrl+Alt+B` 展开或收起 Agent 面板，用 `Ctrl+>` 或 `Ctrl+Alt+I` 添加选区。须先在插件设置中启用并授权 Agent。
 

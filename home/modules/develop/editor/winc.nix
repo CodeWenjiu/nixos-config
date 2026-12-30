@@ -2,10 +2,10 @@
 let
   winc = pkgs.localApps.winc;
   focusShortcuts = {
-    focusFiles = [ "alt+h" ];
-    focusTerminal = [ "alt+j" ];
-    focusEditor = [ "alt+k" ];
-    focusAgentInput = [ "alt+l" ];
+    focusFiles = [ "alt+shift+h" ];
+    focusTerminal = [ "alt+shift+j" ];
+    focusEditor = [ "alt+shift+k" ];
+    focusAgentInput = [ "alt+shift+l" ];
   };
   settings = pkgs.writeText "winc-settings.json" (
     builtins.toJSON (import ./winc-settings.nix {
