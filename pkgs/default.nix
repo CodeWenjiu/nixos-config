@@ -7,6 +7,7 @@ in
   nianmono = package "nianmono";
   strata = package "strata";
   cloudy = package "cloudy";
+  carillon = package "carillon";
   winc = package "winc";
   winc-agent = pkgs.callPackage ./winc-agent.nix {
     source = sources.winc-agent;

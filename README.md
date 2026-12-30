@@ -28,7 +28,7 @@ nix flake check
 nixos-rebuild build --no-link --flake .#wenjiu
 ```
 
-`nix flake check` 会构建系统，并用临时文件检查 Mihomo 规则注入和 Noctalia 设置迁移。单独检查可运行 `nix build --no-link .#checks.x86_64-linux.mihomo` 或 `nix build --no-link .#checks.x86_64-linux.noctalia-settings`。
+`nix flake check` 会构建系统，并离线检查邮件配置、Mihomo 规则注入和 Noctalia 设置迁移。单独检查可运行 `nix build --no-link .#checks.x86_64-linux.mail`，或将末尾的 `mail` 换为 `mihomo`、`noctalia-settings`。
 
 桌面或登录配置调整后，先确认本地密码可用，保存工作，再临时激活。`test` 会实际切换服务并运行 Home Manager，应用写入的个人文件不会随系统回滚。
 
@@ -62,7 +62,7 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 系统和 Home Manager 共享 `pkgs`。微信、Discord 和腾讯会议显式使用 `pkgsLazy`。`sysup-core` 更新核心依赖，`sysup-extra` 包含 `nixpkgs-lazy`。缓存和信任密钥集中在 `nixos/core/nix.nix`。Noctalia 保留上游锁定的依赖以使用二进制缓存。
 
 ```nushell
-sysup-pkgs strata  # 单独更新；也支持 cloudy、winc、horizon-launcher、zener、niri-zoom、nianmono
+sysup-pkgs strata  # 单独更新，也支持 carillon、cloudy、winc、horizon-launcher、zener、niri-zoom、nianmono
 sysup-pkgs         # 只更新 pkgs/ 下的本地软件包
 sysup-all          # 先 nix flake update，再 sysup-pkgs
 ```
@@ -72,6 +72,24 @@ sysup-all          # 先 nix flake update，再 sysup-pkgs
 - `pkgs/nvfetcher.toml` 定义上游和下载规则，`pkgs/*.nix` 负责打包。新增软件时也要在 `pkgs/default.nix` 注册。Home Manager 通过 `pkgs.localApps` 使用这些包。
 - `pkgs/_sources/` 只存放 nvfetcher 生成的文件，和 `flake.lock` 一样纳入版本控制，不要手改。Zener 编译器和标准库一起更新；`niri-zoom` 使用上游的 `Cargo.lock`，新路径会自动标记 `git add -N`，提交时记得包含旧路径的删除。
 - 单包验证示例：`nix build --no-link .#zener`。在 `sysup-all` 第二步失败时，`flake.lock` 可能已更新；检查差异后可单独重试 `sysup-pkgs`。
+
+## 邮箱与新邮件通知
+
+切换系统后打开新的 Nushell。先在邮箱服务商处开启 IMAP 和 SMTP，准备客户端授权码或应用专用密码。运行 `mail-add` 时给每个邮箱取一个不同的名字，按提示在本机输入邮箱地址和授权码。第一个账户是默认账户。
+
+```nushell
+mail-add personal
+himalaya account check -a personal
+mail-inbox                 # 所有账户最近的 20 封邮件
+mail-inbox 50 | where unread
+himalaya message read -a personal 123  # 用列表中的账户名和邮件 ID
+```
+
+`mail-add` 可识别 QQ、Foxmail、163、126 和 Gmail 的服务器。其他邮箱可用 `mail-add school --imap imap.example.org --smtp smtp.example.org`，默认走 TLS 993 和 465。SMTP 使用 587 时加 `--starttls`。仅支持 OAuth 的账号需要在 [Himalaya 配置](https://github.com/pimalaya/himalaya/blob/v2.2.1/config.sample.toml)里单独设置 IMAP 和 SMTP 的令牌命令。
+
+账户配置保存在本机 `~/.config/himalaya/config.toml`，授权码由 GNOME 密钥环保存。更换授权码可运行 `secret-tool store --label=Himalaya service himalaya account personal`。删除账户时移除对应的 TOML 段，并用 `secret-tool clear service himalaya account personal` 删除该账户的密钥。手动修改后运行 `systemctl --user restart carillon`。
+
+[Carillon](home/modules/media/mail/default.nix) 随图形会话启动，从 Himalaya 的 IMAP 账户生成临时配置，监听每个收件箱。新邮件通知显示账户、发件人和主题。无 IMAP 账户时跳过启动。用 `systemctl --user status carillon` 查看监听服务，用 `himalaya account check -a personal` 检查该账户的登录和连接。
 
 ## 输入法
 

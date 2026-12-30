@@ -73,6 +73,7 @@
 
       checks.${system} = {
         wenjiu = config.system.build.toplevel;
+        mail = import ./checks/mail.nix { inherit pkgs; };
         noctalia-settings = import ./checks/noctalia.nix { inherit pkgs; };
         mihomo = import ./checks/mihomo.nix {
           inherit pkgs;

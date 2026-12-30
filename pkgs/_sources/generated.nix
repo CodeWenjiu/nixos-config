@@ -6,6 +6,14 @@
   dockerTools,
 }:
 {
+  carillon = {
+    pname = "carillon";
+    version = "1.0.0";
+    src = fetchurl {
+      url = "https://github.com/pimalaya/carillon/releases/download/v1.0.0/carillon.x86_64-linux.tgz";
+      sha256 = "sha256-mHj09Y8PGjAKnrKEW8jU6F5btLHwq8hCynCDFl3g1Z8=";
+    };
+  };
   cloudy = {
     pname = "cloudy";
     version = "1.5.5";

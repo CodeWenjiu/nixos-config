@@ -13,6 +13,11 @@ src.github = "nya-owo/cloudy"
 src.prefix = "v"
 fetch.url = "https://github.com/nya-owo/cloudy/releases/download/v$ver/Cloudy-$ver-amd64-linux.deb"
 
+[carillon]
+src.github = "pimalaya/carillon"
+src.prefix = "v"
+fetch.url = "https://github.com/pimalaya/carillon/releases/download/v$ver/carillon.x86_64-linux.tgz"
+
 [winc]
 src.github = "DEEIX-AI/Winc"
 src.prefix = "v"
