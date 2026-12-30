@@ -40,9 +40,6 @@ There is no unit-test framework in this repo. Validation is build/evaluation bas
 3. For risky desktop/service changes, run `sudo nixos-rebuild test --flake .#<host>` before switching.
 
 ## Commit & Pull Request Guidelines
-- **Never commit without explicit user approval.** Prepare the change, show the
-  intended commit message, and wait for confirmation before running `git commit`.
-  This applies to every commit, including `--amend`, cherry-pick, and rebase.
 - Follow the existing commit style: concise Conventional Commit-like prefixes such as `chore:` and `fix:`.
 - Keep commits scoped to one logical change.
 - In PRs, include:
