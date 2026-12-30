@@ -68,16 +68,20 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 
 Endfield Remote（云终末地）由 Home Manager 安装，使用项目自带的 flake。运行 `endfield-remote` 启动，`endfield-remote --diagnose` 打开离线输入检测。推送新版本后，用 `nix flake update endfield-remote` 单独更新，或随 `sysup-extra` 一起更新。
 
-系统和 Home Manager 共享 `pkgs`。微信、Discord 和腾讯会议显式使用 `pkgsLazy`。`sysup-core` 更新核心依赖，`sysup-extra` 包含 `nixpkgs-lazy`。缓存和信任密钥集中在 `nixos/core/nix.nix`。Noctalia 保留上游锁定的依赖以使用二进制缓存。
+在仓库根目录运行 `sysup` 即可更新全部 Flake 输入和 nvfetcher 软件源。各命令也可以单独使用。
 
 ```nushell
-sysup-pkgs strata  # 单独更新，也支持 carillon、cloudy、winc、horizon-launcher、zener、niri-zoom、nianmono、qq-wayland-clipboard、qq-video
-sysup-pkgs         # 只更新 pkgs/ 下的本地软件包
-sysup-all          # 先 nix flake update，再 sysup-pkgs
+sysup                     # 等同 sysup-all，先 nix flake update，再 sysup-pkgs
+sysup-core                # nixpkgs、Home Manager、Niri、Noctalia
+sysup-extra               # 其余输入，包括 nixpkgs-lazy、Craft、Rigili 和 WowType
+sysup-pkgs                # pkgs/nvfetcher.toml 中的全部软件源
+sysup-pkgs strata         # 仅更新 Strata
 ```
 
 第一次激活前或不使用 Nushell 时，直接执行 `nix run .#update-pkgs`，单包用 `nix run .#update-pkgs -- zener`。`nix flake update` 本身只更新 Flake 输入。更新命令不切换系统、不提交。检查 `git diff`，再运行 `sysrebuild wenjiu`。
 
+- 新增或移除 Flake 输入时，同步调整 `home/modules/develop/cli/sysup.nu`。`nix flake check` 会检查每个直接输入恰好属于一个更新分组。
+- 系统和 Home Manager 共享 `pkgs`。微信、Discord 和腾讯会议使用 `pkgsLazy`。缓存和信任密钥集中在 `nixos/core/nix.nix`。Noctalia 保留上游锁定的依赖以使用二进制缓存。
 - `pkgs/nvfetcher.toml` 定义上游和下载规则，`pkgs/*.nix` 负责打包。新增软件时也要在 `pkgs/default.nix` 注册。Home Manager 通过 `pkgs.localApps` 使用这些包。
 - `pkgs/_sources/` 只存放 nvfetcher 生成的文件，和 `flake.lock` 一样纳入版本控制，不要手改。Zener 编译器和标准库一起更新。`niri-zoom` 和 `qq-wayland-clipboard` 使用上游的 `Cargo.lock`，新路径会自动标记 `git add -N`，提交时记得包含旧路径的删除。
 - 单包验证示例：`nix build --no-link .#zener`。在 `sysup-all` 第二步失败时，`flake.lock` 可能已更新；检查差异后可单独重试 `sysup-pkgs`。

@@ -6,7 +6,7 @@
 
     # Second, independently-locked nixpkgs pool for slow-moving, non-critical
     # packages. Main nixpkgs rolls fast; this pool is updated lazily via
-    # `nix flake update nixpkgs-lazy` (see sysup-extra in shell.nix).
+    # `nix flake update nixpkgs-lazy` (see sysup-extra in sysup.nu).
     nixpkgs-lazy.url = "github:nixos/nixpkgs?ref=nixos-unstable";
 
     # Craft 系列（DeckCraft 等）的社区打包，直接跟上游 release。
@@ -84,6 +84,10 @@
 
       checks.${system} = {
         wenjiu = config.system.build.toplevel;
+        sysup = import ./checks/sysup.nix {
+          inherit pkgs;
+          inputNames = builtins.attrNames (removeAttrs inputs [ "self" ]);
+        };
         mail = import ./checks/mail.nix { inherit pkgs; };
         noctalia-settings = import ./checks/noctalia.nix { inherit pkgs; };
         rscode = import ./checks/rscode.nix {
