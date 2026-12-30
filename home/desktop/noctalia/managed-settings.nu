@@ -11,8 +11,9 @@ def main [file: string] {
         $kept = ($kept | update theme.templates.builtin_ids ($builtin | where $it != "cava"))
     }
     let community = ($state.theme?.templates?.community_ids? | default [])
-    if "zed" in $community {
-        $kept = ($kept | update theme.templates.community_ids ($community | where $it != "zed"))
+    let active = ($community | where $it not-in ["zed" "vscode"])
+    if $active != $community {
+        $kept = ($kept | update theme.templates.community_ids $active)
     }
     # Retire only the two unconfigured plugin placeholders from the old export.
     if $state.widget?.cat? == {type: "noctalia/bongocat:cat"} {

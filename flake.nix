@@ -22,6 +22,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # 上游 flake 直接打包 Linux 预编译版。
+    rscode = {
+      url = "github:rokartur/rscode";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # 自己写的 Rigili（GPUI 的 bilibili 客户端）。用 github: 而不是 path:
     # path 类型的 input 会无视 .gitignore 把整个目录拷进 store，而这个仓库的
     # target/ 有 60 GB 级别。
@@ -75,6 +81,10 @@
         wenjiu = config.system.build.toplevel;
         mail = import ./checks/mail.nix { inherit pkgs; };
         noctalia-settings = import ./checks/noctalia.nix { inherit pkgs; };
+        rscode = import ./checks/rscode.nix {
+          inherit pkgs;
+          rscode = inputs.rscode.packages.${system}.default;
+        };
         winc-notifications = import ./checks/winc-notifications.nix { inherit pkgs; };
         mihomo = import ./checks/mihomo.nix {
           inherit pkgs;

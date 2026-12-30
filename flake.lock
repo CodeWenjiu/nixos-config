@@ -276,8 +276,29 @@
         "nixpkgs-lazy": "nixpkgs-lazy",
         "noctalia": "noctalia",
         "rigili": "rigili",
+        "rscode": "rscode",
         "vscode-server": "vscode-server",
         "wowtype": "wowtype"
+      }
+    },
+    "rscode": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798582305,
+        "narHash": "sha256-yG7kehShn/4FwGDWqodD4jaPG/oLfubzzE74UTUNIW0=",
+        "owner": "rokartur",
+        "repo": "rscode",
+        "rev": "850d1a25f8434e34efd75a42b97eeedd00425ff0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rokartur",
+        "repo": "rscode",
+        "type": "github"
       }
     },
     "rust-overlay": {

@@ -15,7 +15,7 @@ pkgs.runCommand "check-noctalia-settings" { nativeBuildInputs = [ pkgs.nushell ]
   telemetry_enabled = false
   [theme.templates]
   builtin_ids = ["ghostty", "cava", "niri"]
-  community_ids = ["obsidian", "zed", "steam"]
+  community_ids = ["obsidian", "zed", "vscode", "steam"]
   [widget.cat]
   type = "noctalia/bongocat:cat"
   [widget.wallhaven]
