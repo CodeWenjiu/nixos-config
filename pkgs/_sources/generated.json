@@ -29,6 +29,21 @@
         },
         "version": "1.5.5"
     },
+    "glsl-analyzer-vsix": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "glsl-analyzer-vsix",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": "nolanderc-glsl-analyzer.vsix",
+            "sha256": "sha256-M4Lx+8LlcD0UpREjUc9z1VOOxgIOmstbvuWYNEwnlWo=",
+            "type": "url",
+            "url": "https://nolanderc.gallery.vsassets.io/_apis/public/gallery/publisher/nolanderc/extension/glsl-analyzer/1.3.0/assetbyname/Microsoft.VisualStudio.Services.VSIXPackage"
+        },
+        "version": "1.3.0"
+    },
     "horizon-launcher": {
         "cargoLock": null,
         "date": null,
@@ -146,6 +161,21 @@
             "url": "https://github.com/lgse/strata/releases/download/v1.4.0/strata-1.4.0-x86_64-unknown-linux-gnu.tar.gz"
         },
         "version": "1.4.0"
+    },
+    "vi-tabs": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "vi-tabs",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-xMwvLPlBd+PgVN/X84VjbFKEJb4e9BCXszWddJatLm4=",
+            "type": "url",
+            "url": "https://addons.mozilla.org/firefox/downloads/file/4826506/vi-tabs.xpi"
+        },
+        "version": "4826506"
     },
     "winc": {
         "cargoLock": null,

@@ -76,6 +76,8 @@ sysup-core                # nixpkgs、Home Manager、Niri、Noctalia
 sysup-extra               # 其余输入，包括 nixpkgs-lazy、Craft、Rigili 和 WowType
 sysup-pkgs                # pkgs/nvfetcher.toml 中的全部软件源
 sysup-pkgs strata         # 仅更新 Strata
+sysup-pkgs vi-tabs        # Firefox 扩展，按 Mozilla 的文件 ID 跟踪
+sysup-pkgs glsl-analyzer-vsix  # RSCode 的 GLSL 离线安装包，已安装的扩展由编辑器更新
 ```
 
 第一次激活前或不使用 Nushell 时，直接执行 `nix run .#update-pkgs`，单包用 `nix run .#update-pkgs -- zener`。`nix flake update` 本身只更新 Flake 输入。更新命令不切换系统、不提交。检查 `git diff`，再运行 `sysrebuild wenjiu`。

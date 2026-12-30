@@ -22,6 +22,15 @@
       sha256 = "sha256-74XPIu+0DV7uB5vaW8HKeSk1wta3fQcSlCixIRBmq+s=";
     };
   };
+  glsl-analyzer-vsix = {
+    pname = "glsl-analyzer-vsix";
+    version = "1.3.0";
+    src = fetchurl {
+      url = "https://nolanderc.gallery.vsassets.io/_apis/public/gallery/publisher/nolanderc/extension/glsl-analyzer/1.3.0/assetbyname/Microsoft.VisualStudio.Services.VSIXPackage";
+      name = "nolanderc-glsl-analyzer.vsix";
+      sha256 = "sha256-M4Lx+8LlcD0UpREjUc9z1VOOxgIOmstbvuWYNEwnlWo=";
+    };
+  };
   horizon-launcher = {
     pname = "horizon-launcher";
     version = "0.2.109";
@@ -91,6 +100,14 @@
     src = fetchurl {
       url = "https://github.com/lgse/strata/releases/download/v1.4.0/strata-1.4.0-x86_64-unknown-linux-gnu.tar.gz";
       sha256 = "sha256-OQrKYsm3iwLgoATaQUMVTIAvfAYipHeQBMYP2WnNLqI=";
+    };
+  };
+  vi-tabs = {
+    pname = "vi-tabs";
+    version = "4826506";
+    src = fetchurl {
+      url = "https://addons.mozilla.org/firefox/downloads/file/4826506/vi-tabs.xpi";
+      sha256 = "sha256-xMwvLPlBd+PgVN/X84VjbFKEJb4e9BCXszWddJatLm4=";
     };
   };
   winc = {

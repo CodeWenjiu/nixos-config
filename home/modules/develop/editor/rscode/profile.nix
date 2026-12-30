@@ -46,12 +46,7 @@ let
       lib.nameValuePair (lib.toLower ext.vscodeExtUniqueId) ext.src
     ) extensions) // {
       ${themeId} = theme;
-      "nolanderc.glsl-analyzer" = pkgs.vscode-utils.fetchVsixFromVscodeMarketplace {
-        publisher = "nolanderc";
-        name = "glsl-analyzer";
-        version = "1.3.0";
-        hash = "sha256-M4Lx+8LlcD0UpREjUc9z1VOOxgIOmstbvuWYNEwnlWo=";
-      };
+      "nolanderc.glsl-analyzer" = pkgs.localApps.glsl-analyzer-vsix;
     };
   });
 in

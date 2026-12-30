@@ -65,3 +65,15 @@ cargo_lock = ["Cargo.lock"]
 [qq-video]
 src.github = "SHORiN-KiWATA/linuxqq-wayland-fix"
 fetch.github = "SHORiN-KiWATA/linuxqq-wayland-fix"
+
+# AMO addresses signed XPI downloads by file ID, independently of the filename.
+[vi-tabs]
+src.webpage = "https://addons.mozilla.org/api/v5/addons/addon/vi-tabs/"
+src.regex = '/firefox/downloads/file/([0-9]+)/vi_tabs-'
+fetch.url = "https://addons.mozilla.org/firefox/downloads/file/$ver/vi-tabs.xpi"
+
+# RSCode's CLI expects a .vsix filename. fetch.vsmarketplace emits .zip.
+[glsl-analyzer-vsix]
+src.vsmarketplace = "nolanderc.glsl-analyzer"
+fetch.url = "https://nolanderc.gallery.vsassets.io/_apis/public/gallery/publisher/nolanderc/extension/glsl-analyzer/$ver/assetbyname/Microsoft.VisualStudio.Services.VSIXPackage"
+url.name = "nolanderc-glsl-analyzer.vsix"

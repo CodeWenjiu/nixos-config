@@ -10,10 +10,6 @@ let
   profileDir = "${firefox.profilesPath}/${firefox.profiles.default.path}";
   # Firefox's shortcut editor doesn't expose next/previous tab on Linux.
   viTabsId = "vi-tabs@protonmail.com";
-  viTabs = pkgs.fetchurl {
-    url = "https://addons.mozilla.org/firefox/downloads/file/4826506/vi_tabs-0.2.1.xpi";
-    hash = "sha256-xMwvLPlBd+PgVN/X84VjbFKEJb4e9BCXszWddJatLm4=";
-  };
 
   # Firefox needs the full list for rare Han characters and music symbols.
   # Leave site-supplied fonts (including web icons) enabled.
@@ -31,7 +27,7 @@ in
 
     policies.ExtensionSettings.${viTabsId} = {
       installation_mode = "normal_installed";
-      install_url = "file://${viTabs}";
+      install_url = "file://${pkgs.localApps.vi-tabs}";
       updates_disabled = true;
     };
 
