@@ -53,7 +53,8 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 
 ## 桌面与编辑器
 
-- Wayland 下从应用菜单或终端运行 `qq` 时，[qq-wayland-clipboard](https://github.com/w568w/qq-wayland-clipboard) 随 QQ 启停。QQ 窗口仍使用原生 Wayland，独立的 Xvfb 接收 QQ 通过 X11 复制的内容，桥接程序会将误标为 PNG 的图片转成真正的 PNG。首次应用后从托盘完全退出 QQ 再打开。微信继续使用 `wechat-clipboard` 服务。
+- 登录 Niri 桌面时自动启动 QQ 和微信。要取消其中一个应用的自启，删除 [config.kdl](home/desktop/niri/config.kdl) 中对应的 `spawn-at-startup` 行。
+- Wayland 下，[qq-wayland-clipboard](https://github.com/w568w/qq-wayland-clipboard) 随 QQ 启停。QQ 窗口仍使用原生 Wayland，独立的 Xvfb 接收 QQ 通过 X11 复制的内容，桥接程序会将误标为 PNG 的图片转成真正的 PNG。首次应用后从托盘完全退出 QQ 再打开。微信继续使用 `wechat-clipboard` 服务。
 - 微信的聊天视频由内置 VLC 播放，启动器让它优先加载配套的 FFmpeg。QQ 在 Wayland 下使用 [linuxqq-wayland-fix](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix) 的视频处理部分。打开「视频播放器」时，普通 H.264 仍在 QQ 里播放，已下载的 HEVC 等不兼容视频交给 mpv。没有本地文件的在线预览仍由 QQ 处理。排查时可以先从托盘退出 QQ，再用 `with-env { QQ_WAYLAND_FIX_VIDEO_PLAYER: "qq" } { qq }` 暂时关闭分流。
 - Firefox 用 `Alt+Shift+L` 聚焦地址栏并全选网址，替换 `Alt+D`，保留 `Ctrl+L`。`Alt+Shift+C` 复制当前页网址，`Alt+Shift+U` 恢复当前窗口最近关闭的标签，`Ctrl+Shift+T` 仍按全局顺序恢复。通过 [vi-tabs](https://addons.mozilla.org/firefox/addon/vi-tabs/) 用 `Alt+Shift+J/K` 循环切换至下一个或上一个标签页。扩展还提供 `Alt+G` 跳到末页、`Alt+Shift+G` 跳到首页、`Alt+Shift+1–9` 移动标签页。
 - 更改键位后，先完全退出 Firefox，再重建系统。Home Manager 将快捷键合并到 `customKeys.json` 和 `extension-settings.json`，首次改写已有文件前在同目录备份为 `*.before-nix`。

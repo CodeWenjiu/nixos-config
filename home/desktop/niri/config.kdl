@@ -1,5 +1,8 @@
 prefer-no-csd
 
+spawn-at-startup "qq"
+spawn-at-startup "wechat"
+
 // Show the wallpaper inside the niri overview backdrop.
 // noctalia-wallpaper is noctalia's real wallpaper layer (static wallpapers),
 // noctalia-backdrop is its blurred/tinted copy and only exists while
