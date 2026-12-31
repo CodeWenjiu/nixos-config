@@ -1,32 +1,34 @@
-{ pkgs, lib, source, pluginsSource }:
-assert source.version == pluginsSource.version;
-pkgs.stdenvNoCC.mkDerivation {
+{ pkgs, lib, source }:
+pkgs.rustPlatform.buildRustPackage {
   pname = "winc-agent";
-  inherit (source) version;
-  src = pluginsSource.src;
+  inherit (source) version src;
 
-  nativeBuildInputs = with pkgs; [ autoPatchelfHook jq unzip ];
-  buildInputs = [ pkgs.stdenv.cc.cc.lib ];
+  # Only the plugin knows which messages are still queued in each chat.
+  patches = [ ./winc-agent/notifications.patch ];
+  nativeBuildInputs = [ pkgs.jq ];
+  # Keep the upstream versions for just the Agent and its SDK. Regenerate
+  # this lock with cargo metadata after narrowing the release workspace.
+  cargoLock.lockFile = ./winc-agent/Cargo.lock;
+  postPatch = ''
+    sed -i '/^members = \[/,/^\]/c members = ["crates/winc-plugin", "plugins/agent"]' Cargo.toml
+    cp ${./winc-agent/Cargo.lock} Cargo.lock
+    cp ${./winc-agent/notifications.rs} plugins/agent/src/notifications.rs
+  '';
 
-  installPhase = ''
-    runHook preInstall
+  postInstall = ''
     dest="$out/share/winc/plugins/winc.agent"
     mkdir -p "$dest/.winc-bin"
     cp -r plugins/agent/{icons,locales,LICENSE,README*.md} "$dest/"
-    # Release tags still reference the previous binary download. Nix supplies
-    # the matching executable locally, so Winc must not fetch it again.
+    # Keep Winc from replacing the patched executable with a release download.
     jq --arg version "$version" '.version = $version | del(.main.binaries)' \
       plugins/agent/plugin.json > "$dest/plugin.json"
-    unzip -p ${source.src} winc-agent > "$dest/.winc-bin/winc-agent"
-    chmod +x "$dest/.winc-bin/winc-agent"
-    runHook postInstall
+    mv "$out/bin/winc-agent" "$dest/.winc-bin/"
   '';
 
   meta = {
     description = "Official ACP agent panel for Winc";
     homepage = "https://github.com/DEEIX-AI/winc-plugins/tree/main/plugins/agent";
     license = lib.licenses.mit;
-    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     platforms = [ "x86_64-linux" ];
   };
 }

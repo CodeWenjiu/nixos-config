@@ -59,39 +59,35 @@ let
   '';
   playSound = name:
     "${pkgs.coreutils}/bin/timeout 5 ${pkgs.pipewire}/bin/pw-play --media-role Notification ${sounds}/${name}";
-  permission = pkgs.writeShellScript "winc-permission" ''
-    exec ${playSound "message.oga"}
-  '';
-  completion = pkgs.writeShellScript "winc-completion" ''
-    ${playSound "end-turn.wav"} &
-    # Waiting for a notification click must not hold the ACP stream open.
+  notify = pkgs.writeShellScript "winc-agent-notify" ''
+    case "$1" in
+      permission) exec ${playSound "message.oga"} ;;
+      completion) ${playSound "end-turn.wav"} & ;;
+      *) exit 1 ;;
+    esac
+    # Waiting for a notification click must not hold the agent open.
     export PATH=${lib.makeBinPath [ pkgs.libnotify config.programs.niri.package ]}
     exec ${pkgs.util-linux}/bin/setsid --fork ${pkgs.coreutils}/bin/timeout 90 \
-      ${lib.getExe pkgs.nushell} --no-config-file ${./winc-notify.nu} "$1" ${lib.getExe winc}
+      ${lib.getExe pkgs.nushell} --no-config-file ${./winc-notify.nu} "$WINC_OWNER_PID" ${lib.getExe winc}
   '';
+  # Keep the opt-in command for custom agents. The plugin now handles both
+  # events, so the agent can use its ACP pipes directly.
   acpNotify = pkgs.writeShellScriptBin "acp-notify" ''
-    exec ${pkgs.nushell}/bin/nu --no-config-file ${./winc-acp.nu} \
-      "$PPID" ${permission} ${completion} "$@"
+    exec "$@"
   '';
-  # Winc Agent looks for npm manifests next to PATH entries before checking
-  # bare executables. Let both the built-in Codex and custom commands notify.
-  codexAcp = pkgs.runCommandLocal "winc-codex-acp" {
+  # Keep the compiled plugin independent of the user's notification settings.
+  plugin = pkgs.runCommandLocal "winc-agent-plugin" {
     nativeBuildInputs = [ pkgs.makeWrapper ];
   } ''
-    makeWrapper ${acpNotify}/bin/acp-notify "$out/bin/codex-acp" \
-      --add-flags ${pkgs.codex-acp}/bin/codex-acp
-    ln -s ${pkgs.codex-acp}/lib "$out/lib"
-    test -f "$out/lib/node_modules/@agentclientprotocol/codex-acp/package.json"
+    # The built-in Codex entry uses the npm manifest next to the PATH entry.
+    test -f ${pkgs.codex-acp}/lib/node_modules/@agentclientprotocol/codex-acp/package.json
+    cp -r ${pkgs.localApps.winc-agent}/share/winc/plugins/winc.agent "$out"
+    chmod u+w "$out/.winc-bin"
+    wrapProgram "$out/.winc-bin/winc-agent" \
+      --prefix PATH : ${lib.makeBinPath [ pkgs.codex-acp acpNotify ]} \
+      --set WINC_AGENT_NOTIFY ${notify} \
+      --run 'export WINC_OWNER_PID=$PPID'
   '';
-  # Only Winc's plugin should see the notifying adapter.
-  wincAgent = pkgs.localApps.winc-agent.overrideAttrs (old: {
-    nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.makeWrapper ];
-    postFixup = ''
-      wrapProgram "$out/share/winc/plugins/winc.agent/.winc-bin/winc-agent" \
-        --prefix PATH : ${lib.makeBinPath [ codexAcp acpNotify ]}
-    '';
-  });
-  plugin = "${wincAgent}/share/winc/plugins/winc.agent";
   syncAgent = import ./winc-agent-sync.nix { inherit pkgs; };
 in
 {

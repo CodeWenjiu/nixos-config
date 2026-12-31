@@ -23,11 +23,6 @@ src.github = "DEEIX-AI/Winc"
 src.prefix = "v"
 fetch.url = "https://github.com/DEEIX-AI/Winc/releases/download/v$ver/Winc-$ver-linux-x64.deb"
 
-[winc-agent]
-src.github = "DEEIX-AI/winc-plugins"
-src.prefix = "native-v"
-fetch.url = "https://github.com/DEEIX-AI/winc-plugins/releases/download/native-v$ver/agent-linux-x64.zip"
-
 [winc-plugins]
 src.github = "DEEIX-AI/winc-plugins"
 src.prefix = "native-v"

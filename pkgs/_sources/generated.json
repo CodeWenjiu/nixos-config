@@ -192,21 +192,6 @@
         },
         "version": "0.4.0"
     },
-    "winc-agent": {
-        "cargoLock": null,
-        "date": null,
-        "extract": null,
-        "name": "winc-agent",
-        "passthru": null,
-        "pinned": false,
-        "src": {
-            "name": null,
-            "sha256": "sha256-/Jr0K3i81OQKlurtWQj8YsmdVJSy0a8tpe/bQDIpCJI=",
-            "type": "url",
-            "url": "https://github.com/DEEIX-AI/winc-plugins/releases/download/native-v1.1.5/agent-linux-x64.zip"
-        },
-        "version": "1.1.5"
-    },
     "winc-plugins": {
         "cargoLock": null,
         "date": null,

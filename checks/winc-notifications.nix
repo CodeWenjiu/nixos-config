@@ -1,13 +1,6 @@
 { pkgs }:
 let
   editor = ../home/modules/develop/editor;
-  permission = pkgs.writeShellScript "permission" ''
-    echo permission >> events
-  '';
-  completion = pkgs.writeShellScript "completion" ''
-    echo completion >> events
-    echo "Helper output must not reach ACP"
-  '';
   niri = pkgs.writeShellScriptBin "niri" ''
     if [[ "$*" == 'msg -j windows' ]]; then
       cat windows.json
@@ -31,16 +24,8 @@ pkgs.runCommand "check-winc-notifications" {
   export HOME="$PWD"
   mkdir 'Test Project'
   cd 'Test Project'
-  cat > stream <<'EOF'
-  {"id":0,"method":"session/request_permission"}
-  {"id":1,"result":{"stopReason":"end_turn"}}
-  {"id":2,"result":{"stopReason":"cancelled"}}
-  {"id":3,"error":{},"result":{"stopReason":"end_turn"}}
-  {"method":"session/update","params":{"text":"stopReason"}}
-  EOF
-  nu -n ${editor}/winc-acp.nu "$$" ${permission} ${completion} cat < stream > forwarded
-  cmp stream forwarded
-  printf 'permission\ncompletion\n' | cmp - events
+  # Building the plugin runs its queue and completion tests.
+  test -x ${pkgs.localApps.winc-agent}/share/winc/plugins/winc.agent/.winc-bin/winc-agent
 
   # Two windows share the Winc process. A different instance has the same title.
   cat > windows.json <<'EOF'

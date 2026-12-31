@@ -9,10 +9,7 @@ in
   cloudy = package "cloudy";
   carillon = package "carillon";
   winc = package "winc";
-  winc-agent = pkgs.callPackage ./winc-agent.nix {
-    source = sources.winc-agent;
-    pluginsSource = sources.winc-plugins;
-  };
+  winc-agent = pkgs.callPackage ./winc-agent.nix { source = sources.winc-plugins; };
   horizon-launcher = package "horizon-launcher";
   niri-zoom = package "niri-zoom";
   qq-video = package "qq-video";

@@ -137,11 +137,13 @@ ghostty +show-face --string="Aa中文𠮷𠀀한󰏖🚀𝑥𝄞"
 
 按 `Ctrl+Shift+P` 搜「智能体：打开插件设置」。勾选「此项目使用单独的设置」后即可仅对这个项目开启「简洁模式」，隐藏已完成的工具调用和思考行。要恢复完整显示，只需取消「简洁模式」。
 
-受管插件使用本机 `codex-acp` 时，每轮对话正常结束后会播放一次 `end-turn.wav`，同时 Noctalia 在右上角显示项目名 10 秒。左击通知卡片返回对应的 Winc 窗口，右击或超时关闭。完成提示音由 PipeWire 播放，保留 4 dB 增益和 300 毫秒蓝牙唤醒静音。Noctalia 对这类通知关闭系统音，避免重复响铃。取消或报错时不发完成通知也不响铃，等待授权时仍播放短提示音。应用配置后重启 Winc，原有命令和参数无需更改。其他本机 ACP 智能体也可以用插件专用命令 `acp-notify`，例如 OpenCode 的参数分两行填 `opencode` 和 `acp`。
+受管插件使用本机 `codex-acp` 时，每个对话独立判断任务是否完成。同一对话连续排队的多条消息只在最后一条正常结束且队列已空时提示一次。单条消息正常结束时照常提示。取消或报错时不发完成通知，等待授权时仍立即播放短提示音。其他本机 ACP 智能体也可以用插件专用命令 `acp-notify`，例如 OpenCode 的参数分两行填 `opencode` 和 `acp`。
+
+完成时，PipeWire 播放一次 `end-turn.wav`，保留 4 dB 增益和 300 毫秒蓝牙唤醒静音。Noctalia 在右上角显示项目名 10 秒，关闭这类通知的系统音，避免重复响铃。左击通知卡片返回对应的 Winc 窗口，右击或超时关闭。应用配置后重启 Winc，原有命令和参数无需更改。
 
 [通知脚本](home/modules/develop/editor/winc-notify.nu) 用 Winc 进程和项目名识别 Niri 窗口，点击时核对窗口 ID。同名目录或自定义项目名无法唯一匹配时，交给 Winc 按完整目录定位。跳转的目标是项目窗口，同一窗口内的多个对话标签仍由 Winc 管理。
 
-`sysup-pkgs winc` 一起更新编辑器、官方 Agent 插件及其 Linux 二进制。Winc 不扫描软链接插件，Home Manager 激活时会同步 `~/.config/winc/plugins/winc.agent/` 中带 `.nix-managed` 标记的安装，不会接管手动安装的同名目录。请用上述命令更新受管插件。
+`sysup-pkgs winc` 一起更新编辑器和官方 Agent 插件源码。Nix 在编译插件时应用[队列通知补丁](pkgs/winc-agent/notifications.patch)，更新时需核对补丁和 [Cargo.lock](pkgs/winc-agent/Cargo.lock)。Winc 不扫描软链接插件，Home Manager 激活时会同步 `~/.config/winc/plugins/winc.agent/` 中带 `.nix-managed` 标记的安装，不会接管手动安装的同名目录。请用上述命令更新受管插件。
 
 已启用的受管插件更新时，如果原授权对应当前安装的版本，且新旧插件的权限声明、启动入口和页面定义相同，Home Manager 只更新 `~/.local/state/winc/state.json` 中该授权的版本号。已撤销和待确认的权限保持原样，手动禁用的插件保持关闭。首次安装或权限、入口变化时，仍需在 Winc 中确认。
 

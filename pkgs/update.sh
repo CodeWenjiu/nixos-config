@@ -12,10 +12,10 @@ if (( $# > 1 )); then
   exit 1
 elif (( $# == 1 )); then
   case "$1" in
-    winc) filter=(-f '^winc(-agent|-plugins)?$') ;;
+    winc) filter=(-f '^winc(-plugins)?$') ;;
     zener) filter=(-f '^zener(-stdlib)?$') ;;
     *)
-      if [[ ! $1 =~ ^[a-z0-9-]+$ || $1 == zener-stdlib || $1 == winc-agent || $1 == winc-plugins ]] ||
+      if [[ ! $1 =~ ^[a-z0-9-]+$ || $1 == zener-stdlib || $1 == winc-plugins ]] ||
          ! jq -e --arg name "$1" 'has($name)' "$sources/generated.json" >/dev/null; then
         echo "Unknown package: $1" >&2
         exit 1
@@ -34,8 +34,8 @@ nvfetcher -c "$config" -o "$tmp" "${filter[@]}"
 jq -e '.zener.version != null and .zener.version == .["zener-stdlib"].version' \
   "$tmp/generated.json" >/dev/null || { echo 'Zener release mismatch' >&2; exit 1; }
 
-jq -e '.winc.version != null and .["winc-agent"].version != null and .["winc-agent"].version == .["winc-plugins"].version' \
-  "$tmp/generated.json" >/dev/null || { echo 'Missing Winc release or mismatched Agent sources' >&2; exit 1; }
+jq -e '.winc.version != null and .["winc-plugins"].version != null' \
+  "$tmp/generated.json" >/dev/null || { echo 'Missing Winc or Agent release' >&2; exit 1; }
 
 # nvfetcher indents empty outputHashes blocks with trailing spaces.
 sed -i 's/[[:blank:]]*$//' "$tmp/generated.nix"

@@ -118,14 +118,6 @@
       sha256 = "sha256-tB8vnRW3zwkChfindV8O4wkXcW4KDrfNOKapNwaKSDQ=";
     };
   };
-  winc-agent = {
-    pname = "winc-agent";
-    version = "1.1.5";
-    src = fetchurl {
-      url = "https://github.com/DEEIX-AI/winc-plugins/releases/download/native-v1.1.5/agent-linux-x64.zip";
-      sha256 = "sha256-/Jr0K3i81OQKlurtWQj8YsmdVJSy0a8tpe/bQDIpCJI=";
-    };
-  };
   winc-plugins = {
     pname = "winc-plugins";
     version = "1.1.5";

@@ -1,0 +1,50 @@
+--- a/plugins/agent/src/session.rs
++++ b/plugins/agent/src/session.rs
+@@ -31,6 +31,9 @@
+ use crate::text::*;
+ use crate::winc;
+
++#[path = "notifications.rs"]
++mod notifications;
++
+ const CLIENT_NAME: &str = "winc-agent";
+ /// How long the agent has to send nothing before the working line shows, and how often that is
+ /// checked.
+@@ -1198,6 +1201,7 @@
+     (draft, before): (Draft, usize),
+     result: Result<Value, AcpError>,
+ ) {
++    let completion;
+     // A closed connection takes no message, and the queue waits for the next one.
+     let open = !matches!(&result, Err(error) if error.code == acp::CLOSED);
+     let waiting = {
+@@ -1205,6 +1209,7 @@
+         if state.generation != generation || state.session.as_deref() != Some(session) {
+             return;
+         }
++        completion = notifications::completion(&state, &result);
+         let mut done = false;
+         match result {
+             Ok(reply) => {
+@@ -1249,6 +1254,9 @@
+         state.end_turn(done)
+     };
+     answer_cancelled(waiting);
++    if let Some(project) = completion {
++        notifications::send(project, "completion");
++    }
+     page::touch(ctx, &Dirty::ALL);
+     review::refresh(ctx);
+     if open {
+@@ -1346,6 +1354,11 @@
+                 conn.respond(&id, Err(AcpError::new(acp::INTERNAL, "The session ended.")));
+                 return;
+             }
++            if method == "session/request_permission" && !id.is_null()
++                && let Some(project) = notifications::project(&ctx.lock())
++            {
++                notifications::send(project, "permission");
++            }
+             // The next message of the agent may withdraw the request.
+             let asked = (method == "session/request_permission")
+                 .then(|| permission::ask(ctx, &id, &params));
