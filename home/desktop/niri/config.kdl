@@ -49,6 +49,7 @@ window-rule {
 }
 
 layout {
+  empty-workspace-above-first
   background-color "transparent"
   gaps 16
   shadow {
