@@ -26,9 +26,13 @@
   xdg.configFile."noctalia/templates/strata.toml".source = ./strata.toml;
   xdg.configFile."noctalia/templates/winc.json".source = ./winc.json;
 
-  # Noctalia plugin source for the mihomo status widget. A path source keeps
-  # the plugin Nix-managed and read-only for Noctalia.
-  xdg.configFile."noctalia-plugins/mihomo-status".source = ./plugins/mihomo-status;
+  # Bundle the same local rules the system service injects into each profile.
+  xdg.configFile."noctalia-plugins/mihomo-status".source =
+    pkgs.runCommandLocal "noctalia-mihomo-status" { } ''
+      mkdir "$out"
+      cp ${../../../nixos/services/mihomo-rules.json} "$out/managed.json"
+      cp -r ${./plugins/mihomo-status}/. "$out/"
+    '';
 
   home.activation.noctaliaSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     state="''${NOCTALIA_STATE_HOME:-${config.xdg.stateHome}}/noctalia/settings.toml"

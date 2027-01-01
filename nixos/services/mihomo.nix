@@ -26,15 +26,8 @@ let
   yq = "${pkgs.yq-go}/bin/yq";
   curl = "${pkgs.curl}/bin/curl";
 
-  ruleList = [
-    # Use the local internet connection for Noctalia's IP lookup and geolocation.
-    "DOMAIN,api.noctalia.dev,DIRECT"
-    "DOMAIN-SUFFIX,tailscale.com,DIRECT"
-    "DOMAIN-SUFFIX,tailscale.io,DIRECT"
-    "IP-CIDR,192.200.0.0/24,DIRECT,no-resolve"
-    "IP-CIDR6,2606:b740:49::/48,DIRECT,no-resolve"
-    "DOMAIN-SUFFIX,xin1122.zeabur.app,DIRECT"
-  ];
+  # Keep the panel's protected rules and the injected DIRECT rules in sync.
+  ruleList = builtins.fromJSON (builtins.readFile ./mihomo-rules.json);
 
   # Tailscale must not depend on the proxy. With fake-ip, mihomo hands out a
   # synthetic address for controlplane.tailscale.com and remembers the mapping

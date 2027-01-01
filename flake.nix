@@ -95,6 +95,10 @@
           inherit pkgs;
           injectRules = config.systemd.services.mihomo.serviceConfig.ExecStartPre;
         };
+        mihomo-panel = import ./checks/mihomo-panel.nix {
+          inherit pkgs;
+          noctalia = inputs.noctalia.packages.${system}.default;
+        };
       };
     };
 }

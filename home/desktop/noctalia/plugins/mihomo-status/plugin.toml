@@ -1,12 +1,25 @@
 id = "wenjiu/mihomo-status"
-name = "Mihomo status"
-version = "1.1.0"
-plugin_api = 24
+name = "Mihomo"
+version = "2.0.0"
+plugin_api = 60
 author = "wenjiu"
 license = "MIT"
-icon = "shield-check"
-description = "Shows whether the mihomo TUN device is up and which routing mode the proxy is in. Click toggles TUN, right click toggles rule/direct."
+icon = "cat"
+description = "管理 Mihomo 服务、模式、TUN、节点、订阅和规则，查看流量、连接和日志。"
 
 [[widget]]
 id = "status"
 entry = "widget.luau"
+
+[widget.actions]
+middle = "none"
+
+[[panel]]
+id = "control"
+entry = "panel.luau"
+width = 428
+height = 604
+placement = "attached"
+position = "auto"
+open_near_click = true
+keyboard_focus = "exclusive"

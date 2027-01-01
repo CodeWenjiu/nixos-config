@@ -1,32 +1,24 @@
--- One square icon fits both orientations of the 36px bar. The shield's
--- fill shows TUN, while the symbol inside shows Mihomo's routing mode.
-local API = "http://127.0.0.1:9091/configs"
+local api = require("./api.luau")
+local indicator = require("./indicator.luau")
 local SIZE = 20
-local modes = { rule = "规则", direct = "直连", global = "全局" }
 local request = 0
+local panelStatusUntil = 0
 
 noctalia.setUpdateInterval(3000)
 
-local function unavailable()
-  barWidget.setImage("icons/unavailable.svg", false, SIZE)
-  barWidget.setTooltip("无法读取 Mihomo 状态")
-end
-
 local function paint(cfg)
-  if type(cfg) ~= "table" or type(cfg.tun) ~= "table" or type(cfg.tun.enable) ~= "boolean" then
-    unavailable()
+  barWidget.setImage(indicator.path(cfg), false, SIZE)
+  if not cfg then
+    barWidget.setTooltip("无法连接 Mihomo，左键打开面板")
     return
   end
 
-  local mode = type(cfg.mode) == "string" and cfg.mode:lower() or ""
-  local tun = cfg.tun.enable
-  local icon = modes[mode] and mode or "unknown"
-  barWidget.setImage("icons/" .. icon .. (tun and "-on.svg" or "-off.svg"), false, SIZE)
   barWidget.setTooltip({
-    { "TUN", tun and "已开启" or "已关闭" },
-    { "路由", modes[mode] or "未知" },
-    { "左键", "切换 TUN" },
-    { "右键", "切换规则 / 直连" },
+    { "TUN", cfg.tun and "已开启" or "已关闭" },
+    { "路由", indicator.labels[cfg.mode] or "未知" },
+    { "左键", "打开代理面板" },
+    { "右键", "切换 TUN" },
+    { "中键", "切换规则 / 直连" },
   })
 end
 
@@ -34,29 +26,38 @@ local function refresh()
   -- A pending poll may finish after a click has already fetched the new state.
   request = request + 1
   local current = request
-  local started = noctalia.http({ url = API }, function(res)
+  api.status(function(cfg)
     if current ~= request then
       return
     end
-    if res.ok and res.status == 200 then
-      paint(noctalia.json.decode(res.body or ""))
-    else
-      unavailable()
-    end
+    paint(cfg)
   end)
-  if not started then
-    unavailable()
-  end
 end
 
+-- While the panel is open it owns /configs. Expire the handoff if the
+-- panel runtime is reloaded without a matching onClose.
+noctalia.state.watch("routing", function(cfg)
+  if cfg and cfg.closed then
+    panelStatusUntil = 0
+    return
+  end
+  panelStatusUntil = os.time() + 5
+  request = request + 1
+  paint(cfg)
+end)
+
 function update()
-  refresh()
+  if os.time() >= panelStatusUntil then refresh() end
 end
 
 function onClick()
-  noctalia.runAsync({ "mihomo-tun-toggle" }, refresh)
+  noctalia.togglePanel("wenjiu/mihomo-status:control")
 end
 
 function onRightClick()
+  noctalia.runAsync({ "mihomo-tun-toggle" }, refresh)
+end
+
+function onMiddleClick()
   noctalia.runAsync({ "mihomo-proxy-toggle" }, refresh)
 end

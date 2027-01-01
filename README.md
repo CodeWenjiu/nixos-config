@@ -28,7 +28,7 @@ nix flake check
 nixos-rebuild build --no-link --flake .#wenjiu
 ```
 
-`nix flake check` 会构建系统，并离线检查更新分组、Firefox 键位、邮件配置、Mihomo 规则、Noctalia 设置迁移、Winc 插件授权和通知。单独检查可运行 `nix build --no-link .#checks.x86_64-linux.firefox-keys`，或将末尾的 `firefox-keys` 换成 `sysup`、`mail`、`mihomo`、`noctalia-settings`、`winc-agent`、`winc-notifications`。
+`nix flake check` 会构建系统，并离线检查更新分组、Firefox 键位、邮件配置、Mihomo 规则和控制面板、Noctalia 设置迁移、Winc 插件授权和通知。单独检查可运行 `nix build --no-link .#checks.x86_64-linux.firefox-keys`，或将末尾的 `firefox-keys` 换成 `sysup`、`mail`、`mihomo`、`mihomo-panel`、`noctalia-settings`、`winc-agent`、`winc-notifications`。
 
 桌面或登录配置调整后，先确认本地密码可用，保存工作，再临时激活。`test` 会实际切换服务并运行 Home Manager，应用写入的个人文件不会随系统回滚。
 
@@ -67,6 +67,19 @@ ATTR{idVendor}=="1234", ATTR{idProduct}=="abcd", TAG+="uaccess"
 - `Mod+A` 打开开始菜单，可固定应用，按 `Ctrl+Tab` 和 `Ctrl+Shift+Tab` 切换分类。Noctalia 由 systemd 用户服务随 Niri 启动。切换时保留已在运行的旧实例，下次登录后用 `systemctl --user status noctalia` 查看服务。由启动器打开的应用独立运行。
 - `home/desktop/noctalia/config.toml` 提供默认值。激活时，Home Manager 从 GUI 覆盖文件中移除 `bar.main` 的 `start`、`end`、`layer`、`font_family` 和 `shell.font_family`，并清理旧版两个未配置的插件占位。首次改动前备份到同目录的 `settings.toml.before-nix`。其余 GUI 设置保留。用 `noctalia config export --credentials omit` 查看合并结果。
 - Noctalia 从 `home/desktop/noctalia/strata.toml` 和 `winc.json` 生成 Strata 和 Winc 的主题。RSCode 通过 `rscode/theme.nu` 复用 Winc 的配色。激活时会从已有的 GUI 模板列表移除旧的 `zed`、`vscode` 和 `cava` 项，保留其他选择。
+
+### Mihomo 控制面板
+
+左键点击 Noctalia 栏上的猫头，或运行 `noctalia msg panel-toggle wenjiu/mihomo-status:control` 打开[控制面板](home/desktop/noctalia/plugins/mihomo-status)。右键切换 TUN，中键切换规则和直连。Niri 的 `Mod+Ctrl+T` 和 `Mod+Ctrl+P` 分别对应这两个操作。
+
+猫头实心表示 TUN 开启，描边表示关闭。斜眼代表规则模式，星星眼代表全局，闭眼代表直连。圆眼表示模式未知，红色叉眼表示无法连接 Mihomo。
+
+- 面板通过本机 `127.0.0.1:9091` 控制系统服务中的 Mihomo。顶部显示实时流量，可切换规则、全局、直连和 TUN。状态栏和面板共用一次状态查询，关闭面板后只保留状态栏的定时查询。
+- 点击标题栏的电源图标可启动、停止或重启 `mihomo.service`。停止和重启都要再次确认，可能中断当前代理和 TUN 连接。操作沿用系统已有的 sudo 授权，不改变开机自启设置。
+- 「节点」可选策略组、搜索和切换节点。点击右侧延迟或「整组测速」才会让 Mihomo 通过对应节点测试到 `https://www.gstatic.com/generate_204` 的延迟。
+- 「订阅」支持应用、单项更新和全部更新。点击「管理订阅」打开 ClashTUI，按 `2` 进入文件页，`i` 导入，`e` 编辑本地文件，`dd` 删除。更换订阅地址时用原名重新导入会覆盖原订阅。
+- 「规则」按域名、类型或策略搜索，按回车查询，每页显示 40 条。点击「禁用」或「启用」再确认，仅影响运行中的规则，重载配置或重启后重置。[由系统注入的直连规则](nixos/services/mihomo-rules.json)在面板中只读。
+- 「连接」支持按主机、进程、策略或规则搜索全部连接，显示最近的 80 条匹配项。断开单条连接需要再次确认。「日志」仅在查看时接收，最多保留最近 80 条，离开该页即清空。
 
 ## 更新系统和本地软件包
 

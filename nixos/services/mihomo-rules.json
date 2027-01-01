@@ -1,0 +1,8 @@
+[
+  "DOMAIN,api.noctalia.dev,DIRECT",
+  "DOMAIN-SUFFIX,tailscale.com,DIRECT",
+  "DOMAIN-SUFFIX,tailscale.io,DIRECT",
+  "IP-CIDR,192.200.0.0/24,DIRECT,no-resolve",
+  "IP-CIDR6,2606:b740:49::/48,DIRECT,no-resolve",
+  "DOMAIN-SUFFIX,xin1122.zeabur.app,DIRECT"
+]
