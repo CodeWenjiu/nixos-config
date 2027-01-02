@@ -28,7 +28,7 @@ nix flake check
 nixos-rebuild build --no-link --flake .#wenjiu
 ```
 
-`nix flake check` 会构建系统，并离线检查更新分组、Firefox 键位、邮件配置、Mihomo 规则和控制面板、Noctalia 设置迁移、Winc 插件授权和通知。单独检查可运行 `nix build --no-link .#checks.x86_64-linux.firefox-keys`，或将末尾的 `firefox-keys` 换成 `sysup`、`mail`、`mihomo`、`mihomo-panel`、`noctalia-settings`、`winc-agent`、`winc-notifications`。
+`nix flake check` 会构建系统，并离线检查更新分组、Firefox 键位、邮件配置与收件箱、Mihomo 规则和控制面板、Noctalia 设置迁移、Winc 插件授权和通知。单独检查可运行 `nix build --no-link .#checks.x86_64-linux.firefox-keys`，或将末尾的 `firefox-keys` 换成 `sysup`、`mail`、`mail-action`、`mail-panel`、`mihomo`、`mihomo-panel`、`noctalia-settings`、`winc-agent`、`winc-notifications`。
 
 桌面或登录配置调整后，先确认本地密码可用，保存工作，再临时激活。`test` 会实际切换服务并运行 Home Manager，应用写入的个人文件不会随系统回滚。
 
@@ -107,6 +107,15 @@ sysup-pkgs glsl-analyzer-vsix  # RSCode 的 GLSL 离线安装包，已安装的�
 - 单包验证示例：`nix build --no-link .#zener`。在 `sysup-all` 第二步失败时，`flake.lock` 可能已更新；检查差异后可单独重试 `sysup-pkgs`。
 
 ## 邮箱与新邮件通知
+
+Noctalia 栏上的[信封](home/desktop/noctalia/plugins/mail)显示所有收件箱的未读总数。超过 99 封时显示 `99+`，查询不完整时显示 `?`。悬停可查看各账户的计数。左键打开收件箱，右键从默认账户写信，中键同步收件箱。
+
+- 面板可切换账户、筛选未读，按时间显示最近 20 封。点击发件人或主题预览正文，预览保留未读状态。HTML 邮件只提取文字，正文预览最多 32,000 个字符。
+- 可切换已读和星标、归档或确认移入废纸篓。移动需要服务器支持相应的文件夹或在 Himalaya 设置 `mailbox.alias.archive`、`mailbox.alias.trash`。移动失败会保留原邮件。
+- 写信、回复与附件下载在 Ghostty 中完成。正文用 Alt+Enter 换行，Enter 预览，核对后输入 `send` 才发送。附件保存在下载目录下新建的独立子目录中。
+- 插件启动时先显示每个账户最近 20 封邮件的邮件头，再按需在后台补取较早的未读邮件，最多保留 20 封未读邮件的邮件头。补取超过 12 秒时，“未读”页会提示同步不完整，仍可浏览已有邮件。重开面板、切换账户和筛选未读直接使用会话内存中的列表。正文按需读取，关闭预览后不缓存。
+- Carillon 收到 IMAP 变化时唤醒插件。新邮件按新增数量补取并核对 UID，已读和星标变化直接更新列表。邮件移出收件箱或 UID 不匹配时重新同步相关账户。
+- 插件没有定时轮询。距上次完整同步满 5 分钟后再打开面板，会先显示已有列表，再在后台同步。系统从休眠恢复时也会同步。可用 `noctalia msg panel-toggle wenjiu/mail:inbox` 开关面板，用 `noctalia msg plugin wenjiu/mail:counts all refresh` 手动同步。
 
 切换系统后打开新的 Nushell。先在邮箱服务商处开启 IMAP 和 SMTP，准备客户端授权码或应用专用密码。运行 `mail-add` 时给每个邮箱取一个不同的名字，按提示在本机输入邮箱地址和授权码。第一个账户是默认账户。
 

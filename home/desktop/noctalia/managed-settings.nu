@@ -5,6 +5,12 @@ def main [file: string] {
     let raw = (open --raw $file)
     let state = ($raw | from toml)
     mut kept = ($state | reject -o bar.main.font_family bar.main.start bar.main.end bar.main.layer shell.font_family)
+    # GUI overrides replace the whole enabled list. Preserve the user's other
+    # plugins and enable the Nix-managed inbox next to the notifications widget.
+    let enabled = $state.plugins?.enabled?
+    if $enabled != null and "wenjiu/mail" not-in $enabled {
+        $kept = ($kept | update plugins.enabled ($enabled | append "wenjiu/mail"))
+    }
     # Drop only retired app templates from the GUI overrides.
     let builtin = ($state.theme?.templates?.builtin_ids? | default [])
     if "cava" in $builtin {

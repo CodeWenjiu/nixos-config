@@ -18,7 +18,7 @@ position = "left"
 radius = 14
 reserve_space = true
 shadow = true
-start = [ "date", "clock", "timer", "weather", "recorder", "notifications", "mihomo" ]
+start = [ "date", "clock", "timer", "weather", "recorder", "notifications", "mail", "mihomo" ]
 thickness = 36
 widget_spacing = 5
 
@@ -204,7 +204,7 @@ default_tab = "alarms"
 target_lang = "zh"
 
 [plugins]
-enabled = [ "noctalia/screen_recorder", "noctalia/kaomoji", "noctalia/translator", "noctalia/mpvpaper", "noctalia/timer", "wenjiu/mihomo-status" ]
+enabled = [ "noctalia/screen_recorder", "noctalia/kaomoji", "noctalia/translator", "noctalia/mpvpaper", "noctalia/timer", "wenjiu/mihomo-status", "wenjiu/mail" ]
 
     [[plugins.source]]
     enabled = true
@@ -320,6 +320,9 @@ transition_on_startup = true
 effects = true
 enabled = true
 refresh_minutes = 30
+
+[widget.mail]
+type = "wenjiu/mail:status"
 
 [widget.mihomo]
 type = "wenjiu/mihomo-status:status"

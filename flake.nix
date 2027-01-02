@@ -84,6 +84,11 @@
         };
         firefox-keys = import ./checks/firefox-keys.nix { inherit pkgs; };
         mail = import ./checks/mail.nix { inherit pkgs; };
+        mail-action = import ./checks/mail-action.nix { inherit pkgs; };
+        mail-panel = import ./checks/mail-panel.nix {
+          inherit pkgs;
+          noctalia = inputs.noctalia.packages.${system}.default;
+        };
         noctalia-settings = import ./checks/noctalia.nix { inherit pkgs; };
         rscode = import ./checks/rscode.nix {
           inherit pkgs;

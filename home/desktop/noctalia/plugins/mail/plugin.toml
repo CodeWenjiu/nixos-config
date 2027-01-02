@@ -1,0 +1,29 @@
+id = "wenjiu/mail"
+name = "收件箱"
+version = "1.1.1"
+plugin_api = 60
+author = "wenjiu"
+license = "MIT"
+icon = "mail"
+description = "使用 Himalaya 浏览多账户邮件，跟随 Carillon 更新未读数。"
+
+[[service]]
+id = "counts"
+entry = "service.luau"
+
+[[widget]]
+id = "status"
+entry = "widget.luau"
+
+[widget.actions]
+middle = "none"
+
+[[panel]]
+id = "inbox"
+entry = "panel.luau"
+width = 454
+height = 584
+placement = "attached"
+position = "auto"
+open_near_click = true
+keyboard_focus = "exclusive"

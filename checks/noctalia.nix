@@ -13,6 +13,8 @@ pkgs.runCommand "check-noctalia-settings" { nativeBuildInputs = [ pkgs.nushell ]
   [shell]
   font_family = "Fira Code"
   telemetry_enabled = false
+  [plugins]
+  enabled = ["noctalia/timer", "wenjiu/mihomo-status", "other/keep"]
   [theme.templates]
   builtin_ids = ["ghostty", "cava", "niri"]
   community_ids = ["obsidian", "zed", "vscode", "steam"]
@@ -29,6 +31,7 @@ pkgs.runCommand "check-noctalia-settings" { nativeBuildInputs = [ pkgs.nushell ]
     let before = (open original.toml)
     let expected = ($before
       | reject bar.main.font_family bar.main.layer bar.main.start bar.main.end shell.font_family widget.cat
+      | update plugins.enabled ["noctalia/timer" "wenjiu/mihomo-status" "other/keep" "wenjiu/mail"]
       | update theme.templates.builtin_ids ["ghostty" "niri"]
       | update theme.templates.community_ids ["obsidian" "steam"])
     if (open settings.toml) != $expected { error make {msg: "Unexpected GUI settings after migration"} }
@@ -36,5 +39,8 @@ pkgs.runCommand "check-noctalia-settings" { nativeBuildInputs = [ pkgs.nushell ]
   before=$(stat -c '%i:%z' settings.toml)
   nu --no-config-file ${migrate} "$PWD/settings.toml"
   test "$(stat -c '%i:%z' settings.toml)" = "$before"
+  echo 'shell.telemetry_enabled = false' > no-overrides.toml
+  nu -n ${migrate} "$PWD/no-overrides.toml"
+  test ! -e no-overrides.toml.before-nix
   touch "$out"
 ''

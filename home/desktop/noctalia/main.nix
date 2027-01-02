@@ -6,6 +6,14 @@
   inputs,
   ...
 }:
+let
+  settings = builtins.fromTOML (builtins.readFile ./config.toml);
+  # Noctalia compares service paths on reload. A stable Home Manager link
+  # can leave the old service running beside a newly loaded panel.
+  mailPlugins = pkgs.linkFarm "noctalia-mail" [
+    { name = "mail"; path = ./plugins/mail; }
+  ];
+in
 {
   imports = [
     inputs.noctalia.homeModules.default
@@ -51,7 +59,10 @@
     package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
     enable = true;
     systemd.enable = true;
-    settings = lib.recursiveUpdate (builtins.fromTOML (builtins.readFile ./config.toml)) {
+    settings = lib.recursiveUpdate settings {
+      plugins.source = settings.plugins.source ++ [
+        { name = "nix-mail"; kind = "path"; location = "${mailPlugins}"; enabled = true; }
+      ];
       bar.main.font_family = desktopFont;
       shell.font_family = desktopFont;
     };
