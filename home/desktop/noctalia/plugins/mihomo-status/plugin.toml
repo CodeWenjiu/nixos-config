@@ -1,6 +1,6 @@
 id = "wenjiu/mihomo-status"
 name = "Mihomo"
-version = "2.0.0"
+version = "2.1.0"
 plugin_api = 60
 author = "wenjiu"
 license = "MIT"

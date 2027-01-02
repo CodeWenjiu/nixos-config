@@ -1,8 +1,17 @@
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
 # Desktop shortcuts for the mihomo service (nixos/services/mihomo.nix). Both scripts
 # talk to the local REST API, so they never need root and take effect instantly.
 let
-  api = "http://127.0.0.1:9091";
+  refresh = "${lib.getExe config.programs.noctalia.package} msg plugin wenjiu/mihomo-status:status all refresh";
+
+  # Both keyboard and bar actions end here, including failed toggles when the
+  # controller is down. A missing desktop must not change the command's result.
+  toggle = name: body: pkgs.writeShellScriptBin name ''
+    set -eu
+    api=http://127.0.0.1:9091
+    trap '${refresh} >/dev/null 2>&1 || true' EXIT
+    ${body}
+  '';
 
   # The bar icon shows successful changes. Only notify when Mihomo is unreachable.
   notify = pkgs.writeShellScript "mihomo-notify" ''
@@ -13,9 +22,7 @@ let
       array:string: dict:string:variant: int32:2500
   '';
 
-  tunToggle = pkgs.writeShellScriptBin "mihomo-tun-toggle" ''
-    set -eu
-    api=${api}
+  tunToggle = toggle "mihomo-tun-toggle" ''
     json=$(${pkgs.curl}/bin/curl -sf -m 3 "$api/configs") || {
       ${notify} "mihomo 未运行"
       exit 1
@@ -34,9 +41,7 @@ let
   # module here, so gsettings proxy keys would be inert). "System proxy" is
   # therefore the routing switch: direct bypasses every proxy, rule sends
   # traffic through the subscription's rules again.
-  proxyToggle = pkgs.writeShellScriptBin "mihomo-proxy-toggle" ''
-    set -eu
-    api=${api}
+  proxyToggle = toggle "mihomo-proxy-toggle" ''
     json=$(${pkgs.curl}/bin/curl -sf -m 3 "$api/configs") || {
       ${notify} "mihomo 未运行"
       exit 1
@@ -57,4 +62,14 @@ in
     tunToggle
     proxyToggle
   ];
+
+  # The user manager knows the Wayland display and the Noctalia IPC socket.
+  systemd.user.services.mihomo-refresh = {
+    Unit.Description = "Refresh the Noctalia Mihomo indicator";
+    Service = {
+      Type = "oneshot";
+      ExecCondition = "${pkgs.coreutils}/bin/test -S %t/noctalia-\${WAYLAND_DISPLAY}.sock";
+      ExecStart = "-${refresh}";
+    };
+  };
 }

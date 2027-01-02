@@ -62,6 +62,12 @@ function service.close()
   active = nil
 end
 
+-- A service started or stopped outside the panel can change the available
+-- actions while this page is visible. Leave ordinary routing changes alone.
+function service.onAvailabilityChanged()
+  if active then refresh(active) end
+end
+
 function service.update()
   local s = active
   if not s or s.reading or writing then return end

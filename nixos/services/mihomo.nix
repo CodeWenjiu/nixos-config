@@ -26,6 +26,14 @@ let
   yq = "${pkgs.yq-go}/bin/yq";
   curl = "${pkgs.curl}/bin/curl";
 
+  # Pass only a wake-up to the desktop. This service already runs as the
+  # primary user, but it has neither the session environment nor a display.
+  refreshBar = pkgs.writeShellScript "mihomo-refresh-bar" ''
+    export XDG_RUNTIME_DIR="/run/user/$UID"
+    [[ -S "$XDG_RUNTIME_DIR/bus" ]] || exit 0
+    exec ${pkgs.systemd}/bin/systemctl --user --no-block restart mihomo-refresh.service
+  '';
+
   # Keep the panel's protected rules and the injected DIRECT rules in sync.
   ruleList = builtins.fromJSON (builtins.readFile ./mihomo-rules.json);
 
@@ -107,6 +115,10 @@ in
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
     wantedBy = [ "multi-user.target" ];
+    # Type=simple starts before the controller is ready. Mihomo runs its
+    # post-up hook through sh after applying the configuration.
+    path = [ pkgs.bash ];
+    environment.CLASH_POST_UP = "${refreshBar} || true";
     serviceConfig = {
       User = primaryUser;
       Group = "users";
@@ -118,6 +130,7 @@ in
       UMask = "0002";
       ExecStart = "${pkgs.mihomo}/bin/mihomo -d ${stateDir} -f ${configFile}";
       ExecStartPre = injectRules false;
+      ExecStopPost = "-${refreshBar}";
       Restart = "on-failure";
       RestartSec = 5;
       NoNewPrivileges = true;
@@ -145,6 +158,7 @@ in
       User = primaryUser;
       Group = "users";
       ExecStart = injectRules true;
+      ExecStartPost = "-${refreshBar}";
     };
   };
 

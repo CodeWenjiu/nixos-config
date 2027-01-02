@@ -1,10 +1,7 @@
 local api = require("./api.luau")
 local indicator = require("./indicator.luau")
-local SIZE = 20
+local SIZE = 14
 local request = 0
-local panelStatusUntil = 0
-
-noctalia.setUpdateInterval(3000)
 
 local function paint(cfg)
   barWidget.setImage(indicator.path(cfg), false, SIZE)
@@ -23,41 +20,43 @@ local function paint(cfg)
 end
 
 local function refresh()
-  -- A pending poll may finish after a click has already fetched the new state.
   request = request + 1
   local current = request
   api.status(function(cfg)
-    if current ~= request then
-      return
-    end
+    if current ~= request then return end
     paint(cfg)
+    noctalia.state.set("barRouting", cfg or false)
   end)
 end
 
--- While the panel is open it owns /configs. Expire the handoff if the
--- panel runtime is reloaded without a matching onClose.
+-- Share completed reads in both directions. Receiving a snapshot never
+-- starts another request, even when both entries are visible.
 noctalia.state.watch("routing", function(cfg)
-  if cfg and cfg.closed then
-    panelStatusUntil = 0
-    return
-  end
-  panelStatusUntil = os.time() + 5
   request = request + 1
   paint(cfg)
 end)
+noctalia.state.watch("refresh", refresh)
 
-function update()
-  if os.time() >= panelStatusUntil then refresh() end
+function onIpc(event)
+  if event == "refresh" then refresh() end
+end
+
+-- Pick up runtime changes made by clients that don't signal Noctalia.
+function onHover(inside)
+  if inside then refresh() end
 end
 
 function onClick()
   noctalia.togglePanel("wenjiu/mihomo-status:control")
 end
 
+-- The same scripts handle Niri shortcuts and signal us after the write.
 function onRightClick()
-  noctalia.runAsync({ "mihomo-tun-toggle" }, refresh)
+  noctalia.runAsync({ "mihomo-tun-toggle" })
 end
 
 function onMiddleClick()
-  noctalia.runAsync({ "mihomo-proxy-toggle" }, refresh)
+  noctalia.runAsync({ "mihomo-proxy-toggle" })
 end
+
+refresh()

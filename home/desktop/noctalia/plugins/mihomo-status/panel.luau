@@ -73,6 +73,40 @@ local function startStream(s)
   end)
 end
 
+local function applyStatus(s, cfg)
+  local previous = s.cfg
+  local modeChanged = (cfg and cfg.mode) ~= (previous and previous.mode)
+  local changed = not s.loaded or modeChanged or (cfg and cfg.tun ~= previous.tun)
+  s.reading, s.loaded, s.cfg = false, true, cfg
+  if cfg then
+    s.nodes.mode(cfg.mode)
+    if modeChanged and s.tab == 1 then s.content = nil end
+    if s.confirm then
+      if cfg.mode ~= s.confirm.mode or cfg.tun ~= s.confirm.tun then
+        s.error = "设置未生效，请重试"
+      end
+    end
+    startStream(s)
+  elseif s.stream then
+    s.stream.stop()
+    s.stream, s.live = nil, false
+    s.down, s.up = table.create(45, 0), table.create(45, 0)
+  end
+  local confirming = s.confirm
+  s.confirm = nil
+  if (previous == nil) ~= (cfg == nil) then service.onAvailabilityChanged() end
+  if changed or confirming then render(s) end
+end
+
+-- Shortcuts and service hooks wake the bar even while the panel is open.
+-- A local write has its own confirmation read, which must finish first.
+noctalia.state.watch("barRouting", function(cfg)
+  local s = active
+  if not s or s.pending or s.confirm then return end
+  s.revision = s.revision + 1
+  applyStatus(s, cfg or nil)
+end)
+
 local function refresh(s, statusOnly)
   if s ~= active then return end
   if not s.reading and not s.pending then
@@ -80,28 +114,8 @@ local function refresh(s, statusOnly)
     local revision = s.revision
     api.status(function(cfg)
       if s ~= active or s.revision ~= revision then return end
-      local previous = s.cfg
-      local modeChanged = (cfg and cfg.mode) ~= (previous and previous.mode)
-      local changed = not s.loaded or modeChanged or (cfg and cfg.tun ~= previous.tun)
-      s.reading, s.loaded, s.cfg = false, true, cfg
+      applyStatus(s, cfg)
       noctalia.state.set("routing", cfg or false)
-      if cfg then
-        s.nodes.mode(cfg.mode)
-        if modeChanged and s.tab == 1 then s.content = nil end
-        if s.confirm then
-          if cfg.mode ~= s.confirm.mode or cfg.tun ~= s.confirm.tun then
-            s.error = "设置未生效，请重试"
-          end
-        end
-        startStream(s)
-      elseif s.stream then
-        s.stream.stop()
-        s.stream, s.live = nil, false
-        s.down, s.up = table.create(45, 0), table.create(45, 0)
-      end
-      local confirming = s.confirm
-      s.confirm = nil
-      if changed or confirming then render(s) end
     end)
   end
   if not statusOnly and s.tab == 1 then s.nodes.refresh() end
@@ -110,7 +124,7 @@ end
 local function change(s, patch)
   if not s.cfg or s.pending or s.confirm then return end
   -- Render the requested value immediately, then read the controller back.
-  -- A poll started before this change must not undo the control's new state.
+  -- A read started before this change must not undo the control's new state.
   s.revision = s.revision + 1
   s.reading, s.error = false, nil
   s.pending = table.clone(s.cfg)
@@ -118,7 +132,10 @@ local function change(s, patch)
   if patch.mode then s.pending.mode = patch.mode end
   render(s)
   api.configure(patch, function(ok)
-    if s ~= active then return end
+    if s ~= active then
+      noctalia.state.set("refresh", true)
+      return
+    end
     if ok then s.confirm = s.pending else s.error = "操作失败，请检查 Mihomo" end
     s.pending = nil
     refresh(s, true)
@@ -212,7 +229,10 @@ function onOpen()
     render(s)
   end
   s.changed = function()
-    if s ~= active then return end
+    if s ~= active then
+      noctalia.state.set("refresh", true)
+      return
+    end
     s.nodes.close()
     s.nodes = nodes.new(s.redraw)
     if s.tab == 1 then s.content = nil end
@@ -229,7 +249,6 @@ function update()
   active.ticks = active.ticks + 1
   local page = tabs[active.tab].page
   if page and page.update then page.update() end
-  if active.ticks % 3 == 0 then refresh(active, true) end
   if active.tab == 1 and active.ticks % 5 == 0 then active.nodes.refresh() end
 end
 
@@ -237,7 +256,7 @@ function onClose()
   local s = active
   active = nil
   if not s then return end
-  noctalia.state.set("routing", { closed = true })
+  if s.confirm then noctalia.state.set("refresh", true) end
   s.nodes.close()
   s.content = nil
   if s.stream then s.stream.stop() end

@@ -8,7 +8,7 @@ local proxies = { ["A/B"] = group, GLOBAL = { type = "Selector", all = { "DIRECT
 local offline, defer, stale, refuse
 local base = "http://127.0.0.1:9091"
 local endpointReads, ruleWrites, serviceWrites = 0, 0, 0
-local routing, watch
+local watchers = {}
 local rule = { index = 6, type = "Domain", payload = "example.org", proxy = "DIRECT", disabled = false, managed = false }
 local protected = { index = 0, type = "Domain", payload = "api.noctalia.dev", proxy = "DIRECT",
   disabled = false, managed = true }
@@ -62,10 +62,12 @@ noctalia = {
   pluginDir = function() return "/plugin" end,
   state = {
     set = function(key, value)
-      assert(key == "routing" and (not value or value.closed or value.mode == cfg.mode))
-      routing = value
+      if watchers[key] then watchers[key](value) end
     end,
-    watch = function(key, fn) assert(key == "routing"); watch = fn end,
+    watch = function(key, fn)
+      assert(not watchers[key])
+      watchers[key] = fn
+    end,
   },
   string = { urlEncode = function(name) return (name:gsub("/", "%%2F")) end },
   httpStream = function(req, receive)
@@ -81,7 +83,7 @@ noctalia = {
       done({ exitCode = 0, stdout = { names = { "A", "B & C" }, current = "A" } })
     elseif args[1] == "/run/current-system/sw/bin/systemctl" then
       assert(args[2] == "is-active" and args[3] == "mihomo")
-      done({ exitCode = 0, stdout = "active\n" })
+      done(offline and { exitCode = 3, stdout = "inactive\n" } or { exitCode = 0, stdout = "active\n" })
     elseif args[1] == "/run/wrappers/bin/sudo" then
       assert(table.concat(args, " ") == "/run/wrappers/bin/sudo -n /run/current-system/sw/bin/systemctl restart mihomo")
       serviceWrites = serviceWrites + 1
@@ -110,7 +112,32 @@ local function find(kind, text, node)
   end
 end
 local function click(text) assert(find("button", text), text).onClick() end
-local function poll() for _ = 1, 5 do update() end end
+local function tick()
+  -- The panel still updates visible node, connection and log data.
+  local reads = endpointReads
+  for _ = 1, 15 do update() end
+  assert(endpointReads == reads, "routing must not be polled")
+end
+
+local barImage
+barWidget = {
+  setImage = function(path, _, size) assert(size == 14); barImage = path end,
+  setTooltip = identity,
+}
+require("./widget.luau")
+assert(update == nil and endpointReads == 1 and barImage == "icons/rule-on.svg")
+onIpc("other")
+onHover(false)
+assert(endpointReads == 1)
+onHover(true)
+assert(endpointReads == 2)
+defer = true
+onIpc("refresh")
+cfg.mode = "direct"
+onIpc("refresh")
+stale({ ok = true, status = 200, body = { mode = "rule", tun = cfg.tun } })
+assert(endpointReads == 4 and barImage == "icons/direct-on.svg")
+cfg.mode = "rule"
 
 require("./panel.luau")
 onOpen()
@@ -119,12 +146,15 @@ assert(streams[base .. "/traffic"])
 local first = find("scroll")
 streams[base .. "/traffic"]({ up = 100, down = 2077 })
 assert(first == find("scroll") and find("label", "100 B/s"))
+tick()
 defer = true
-poll()
+for _, button in ipairs(tree.children[1].children) do
+  if button.glyph == "refresh" then button.onClick(); break end
+end
 find("segmented").onChange("1", "global")
 stale({ ok = true, status = 200, body = { mode = "rule", tun = cfg.tun } })
 assert(find("segmented").selectedIndex == 1 and find("select").selectedIndex == 1)
-assert(find("image").path == "icons/global-on.svg")
+assert(find("image").path == "icons/global-on.svg" and barImage == find("image").path)
 find("segmented").onChange("0", "rule")
 find("toggle").onChange("false")
 assert(cfg.tun.enable == false and cfg.mode == "rule")
@@ -132,6 +162,7 @@ assert(find("image").path == "icons/rule-off.svg")
 refuse = true
 find("toggle").onChange("true")
 assert(not find("toggle").checked and find("label", "设置未生效，请重试"))
+refuse = false
 find("input").onChange("香港")
 assert(not find("button", "东京 01"))
 click("香港 02")
@@ -170,6 +201,12 @@ assert(not rule.disabled and ruleWrites == 2)
 for _, button in ipairs(tree.children[1].children) do
   if button.glyph == "power" then button.onClick(); break end
 end
+offline = true
+onIpc("refresh")
+assert(find("button", "启动").enabled and not find("button", "停止").enabled)
+offline = false
+onIpc("refresh")
+assert(not find("button", "启动").enabled and find("button", "停止").enabled)
 click("停止")
 click("取消")
 click("重启")
@@ -193,32 +230,29 @@ update()
 assert(not find("label", "entry 1") and find("label", "entry 81"))
 click("节点")
 assert(not streams[logs])
+local reads = endpointReads
 offline = true
-poll()
+onIpc("refresh")
 assert(not next(streams) and not find("toggle").enabled)
-assert(find("image").path == "icons/unavailable.svg")
+assert(find("image").path == "icons/unavailable.svg" and barImage == find("image").path)
 offline = false
-poll()
+onIpc("refresh")
 assert(streams[base .. "/traffic"] and find("toggle").enabled)
+assert(endpointReads == reads + 2, "panel must reuse the bar's status")
 click("日志")
 onClose()
 assert(not next(streams))
-assert(routing.closed)
+tick()
 
--- An open panel already publishes the core's status to the bar.
-noctalia.setUpdateInterval = identity
-local barImage
-barWidget = { setImage = function(path) barImage = path end, setTooltip = identity }
-require("./widget.luau")
-local reads = endpointReads
-watch({ mode = "direct", tun = true })
-assert(barImage == "icons/direct-on.svg")
-watch({ mode = "new-mode", tun = false })
-assert(barImage == "icons/unknown-off.svg")
-watch({ mode = "rule", tun = false })
-assert(barImage == find("image").path)
-update()
-assert(endpointReads == reads)
-watch(routing)
-update()
-assert(endpointReads == reads + 1)
+-- Closing before the controller confirms a switch cannot strand a stale icon.
+onOpen()
+defer = true
+find("toggle").onChange("true")
+onClose()
+assert(barImage == "icons/rule-on.svg")
+stale({ ok = false })
+assert(barImage == "icons/rule-on.svg")
+cfg.mode = "new-mode"
+onIpc("refresh")
+assert(barImage == "icons/unknown-on.svg" and not next(streams))
+tick()
