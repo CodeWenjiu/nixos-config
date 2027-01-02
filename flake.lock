@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798591274,
-        "narHash": "sha256-PfmlW4rVW2xaip6+9tAzjWeCHkWRxYE6ym0TvgY1/OI=",
+        "lastModified": 1798715256,
+        "narHash": "sha256-iGGAauciSIlhQREL8qo0TPC8MUn0XdnY3EPquyLjkQo=",
         "owner": "CodeWenjiu",
         "repo": "endfield_remote",
-        "rev": "cfcf7ae29709867be040567aa2eb6ed8f55792fc",
+        "rev": "2466913e6e9e8a0dd83dbe8f12dc3b55dd3e512c",
         "type": "github"
       },
       "original": {
