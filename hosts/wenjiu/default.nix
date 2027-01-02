@@ -27,12 +27,16 @@ in
   time.timeZone = "Asia/Hong_Kong";
   system.stateVersion = "25.05";
 
+  # GameMode uses pkexec, which checks the login shell against /etc/shells.
+  environment.shells = [ pkgs.nushell ];
+
   users.users.${primaryUser} = {
     isNormalUser = true;
     description = primaryUser;
     extraGroups = [
       "networkmanager"
       "wheel"
+      "gamemode"
       "video"
       "audio"
       "dialout"
